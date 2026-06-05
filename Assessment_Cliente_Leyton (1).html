@@ -1,0 +1,2992 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assessment Cliente — Leyton Italia</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* ==========================================================================
+   ASSESSMENT CLIENTE — Sistema visivo CHIARO
+   Ispirato a Leyton: navy + verde Leyton + bianchi neutri
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Sfondi e superfici — leggermente caldo per distinguere dai box */
+  --bg:             #f5f3ee;       /* warm off-white */
+  --bg-alt:         #ece8df;
+  --surface:        #ffffff;       /* box bianchi puri */
+  --surface-2:      #fbfaf7;
+  --surface-3:      #f8f6f1;
+
+  /* Bordi */
+  --border:         #e2dfd6;
+  --border-strong:  #cdc9bd;
+  --border-soft:    #eeeae0;
+  --border-glow:    rgba(243, 112, 32, 0.35);
+
+  /* Tipografia */
+  --text:           #0d1b2a;       /* Leyton navy */
+  --text-secondary: #243248;
+  --text-muted:     #5a6878;
+  --text-dim:       #8693a5;
+  --text-faint:     #b5bdc8;
+  --text-on-dark:   #f5f3ee;
+
+  /* Accenti — Leyton orange (come ITALIA nel logo) */
+  --accent:         #F37020;       /* Leyton orange */
+  --accent-dark:    #c95810;
+  --accent-light:   #fdece0;
+  --accent-glow:    rgba(243, 112, 32, 0.20);
+  --accent-soft:    rgba(243, 112, 32, 0.08);
+
+  /* Brand navy */
+  --navy:           #0d1b2a;
+  --navy-light:     #1b2e45;
+  --navy-soft:      rgba(13, 27, 42, 0.05);
+
+  /* Stati */
+  --warn:           #b76b00;
+  --warn-bg:        #fff4e5;
+  --warn-border:    #f3c178;
+
+  --danger:         #c0392b;
+  --danger-bg:      #fdeceb;
+  --danger-border:  #f3a8a0;
+
+  --info:           #2563eb;
+  --info-bg:        #e8f0ff;
+  --info-border:    #b8cdf5;
+
+  /* Palette sottosezioni IP */
+  --sw-color:       #2563eb;
+  --sw-bg:          #eef4ff;
+  --br-color:       #7c3aed;
+  --br-bg:          #f5edff;
+  --ds-color:       #d97706;
+  --ds-bg:          #fff4e0;
+
+  /* Geometria */
+  --nav-w:          280px;
+  --header-h:       72px;
+  --radius:         12px;
+  --radius-sm:      8px;
+
+  /* Type */
+  --font-display:   'Space Grotesk', system-ui, sans-serif;
+  --font-body:      'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono:      'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { background: var(--bg); }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+/* Sfondo sottile texture luce */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 0%, rgba(243,112,32,0.04), transparent 60%),
+    radial-gradient(ellipse 50% 50% at 90% 10%, rgba(13,27,42,0.03), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============ HEADER ============ */
+.top-header {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+  z-index: 200;
+  background: var(--navy);
+  display: flex; align-items: center;
+  padding: 0 32px; gap: 28px;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.08);
+}
+.logo-wrap { display: flex; align-items: center; gap: 16px; }
+.logo-italia {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  display: flex; align-items: center; gap: 8px;
+}
+.logo-white { color: #fff; }
+.logo-orange { color: var(--accent); }
+.logo-sub-block {
+  font-family: var(--font-mono);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+.header-divider { width: 1px; height: 36px; background: rgba(255, 255, 255, 0.15); }
+.header-title {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.header-title strong {
+  color: #fff;
+  font-weight: 600;
+}
+.progress-wrap {
+  display: flex; align-items: center; gap: 14px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 100px;
+}
+.progress-bar-top {
+  width: 120px; height: 3px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 100px;
+  overflow: hidden;
+}
+.progress-fill-top {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 100px;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  width: 0%;
+}
+.progress-pct {
+  font-family: var(--font-mono);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 32px;
+  letter-spacing: 0.04em;
+}
+.header-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 100px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(243, 112, 32, 0.18);
+  color: #ffcfa8;
+  border: 1px solid rgba(243, 112, 32, 0.4);
+  display: flex; align-items: center; gap: 6px;
+}
+.header-badge .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+/* ============ SIDEBAR ============ */
+.sidebar {
+  position: fixed; top: var(--header-h); left: 0; bottom: 0;
+  width: var(--nav-w);
+  background: var(--navy);
+  overflow-y: auto;
+  z-index: 100;
+  padding: 28px 0 60px;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+.nav-section-label {
+  font-family: var(--font-mono);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 16px 28px 8px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 11px 28px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s ease;
+}
+.nav-item:hover { background: rgba(255, 255, 255, 0.05); }
+.nav-item::before {
+  content: '';
+  position: absolute; left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 3px; height: 0;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+  transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-item.active::before { height: 24px; }
+.nav-item.active { background: rgba(243, 112, 32, 0.14); }
+
+.nav-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.05em;
+  width: 18px;
+  transition: color 0.2s;
+}
+.nav-item.active .nav-num { color: var(--accent); }
+
+.nav-label {
+  flex: 1;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  transition: color 0.2s;
+}
+.nav-item:hover .nav-label { color: #fff; }
+.nav-item.active .nav-label { color: #fff; font-weight: 500; }
+
+.nav-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.12);
+  transition: all 0.2s;
+}
+.nav-dot.partial { background: #ffb454; }
+.nav-dot.done    { background: var(--accent); }
+
+/* ============ MAIN ============ */
+.main {
+  margin-left: var(--nav-w);
+  padding-top: var(--header-h);
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+.content {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 48px 56px 120px;
+}
+
+/* ============ META BAR ============ */
+.meta-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 40px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 24px;
+  box-shadow: 0 1px 2px rgba(13, 27, 42, 0.03);
+}
+.meta-field label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+.meta-field input,
+.meta-field select {
+  width: 100%;
+  padding: 9px 0;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition: border 0.2s;
+}
+.meta-field input::placeholder { color: var(--text-faint); }
+.meta-field input:focus,
+.meta-field select:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+.meta-field select option { background: var(--surface); color: var(--text); }
+.meta-field input[type=date]::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+/* ============ SECTION HERO ============ */
+.page-section { display: none; }
+.page-section.active { display: block; animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.section-hero {
+  margin-bottom: 36px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+}
+.section-hero-meta {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.section-hero-num { color: var(--accent-dark); font-weight: 600; }
+.section-hero-tag { color: var(--text-dim); }
+.section-hero-line {
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--accent) 0%, transparent 100%);
+}
+.section-hero-title {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin-bottom: 16px;
+  max-width: 720px;
+  text-wrap: balance;
+}
+.section-hero-sub {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.65;
+  max-width: 680px;
+  text-wrap: pretty;
+}
+
+/* ============ CARD ============ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 2px rgba(13, 27, 42, 0.03);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 2px 8px rgba(13, 27, 42, 0.05);
+}
+
+.card-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  margin-bottom: 24px;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-title::before {
+  content: '';
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* Card varianti */
+.card-sw {
+  border-top: 2px solid var(--sw-color);
+  background: linear-gradient(180deg, var(--sw-bg) 0%, var(--surface) 50px);
+}
+.card-sw .card-title::before { background: var(--sw-color); }
+
+.card-br {
+  border-top: 2px solid var(--br-color);
+  background: linear-gradient(180deg, var(--br-bg) 0%, var(--surface) 50px);
+}
+.card-br .card-title::before { background: var(--br-color); }
+
+.card-ds {
+  border-top: 2px solid var(--ds-color);
+  background: linear-gradient(180deg, var(--ds-bg) 0%, var(--surface) 50px);
+}
+.card-ds .card-title::before { background: var(--ds-color); }
+
+.card-prosp {
+  border-top: 2px solid var(--accent);
+  background: linear-gradient(180deg, var(--accent-light) 0%, var(--surface) 50px);
+}
+.card-prosp .card-title::before { background: var(--accent); }
+
+.card-mandatory {
+  border-top: 2px solid var(--danger);
+  background: linear-gradient(180deg, var(--danger-bg) 0%, var(--surface) 50px);
+}
+.card-mandatory .card-title { color: var(--danger); }
+.card-mandatory .card-title::before { background: var(--danger); }
+
+/* ============ Q-BLOCK ============ */
+.q-block { margin-bottom: 24px; }
+.q-block:last-child { margin-bottom: 0; }
+
+.q-label {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  letter-spacing: -0.005em;
+  line-height: 1.4;
+}
+.q-hint {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-left: 3px solid var(--warn-border);
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 10px;
+  line-height: 1.55;
+}
+.q-hint.info   { color: var(--info);  background: var(--info-bg);   border-left-color: var(--info-border); }
+.q-hint.danger { color: var(--danger);background: var(--danger-bg); border-left-color: var(--danger-border); }
+.q-hint.green  { color: var(--accent-dark); background: var(--accent-light); border-left-color: var(--accent); }
+
+/* Inputs */
+.q-block input[type=text],
+.q-block textarea,
+.q-block select,
+input[type=text].cosmic-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+  transition: all 0.2s;
+}
+.q-block input[type=text]::placeholder,
+.q-block textarea::placeholder { color: var(--text-faint); }
+.q-block input[type=text]:focus,
+.q-block textarea:focus,
+.q-block select:focus,
+input[type=text].cosmic-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.q-block textarea {
+  resize: vertical;
+  min-height: 88px;
+  line-height: 1.55;
+}
+
+/* ============ RADIO/CHECK pill ============ */
+.radio-group, .check-group {
+  display: flex; flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.radio-group label, .check-group label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 100px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.18s;
+  letter-spacing: -0.005em;
+  user-select: none;
+}
+.radio-group label:hover, .check-group label:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  background: var(--accent-light);
+}
+.radio-group input, .check-group input { display: none; }
+.radio-group label.selected,
+.check-group label.selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+/* Inline numerico embedded */
+.inline-input {
+  margin-top: 12px;
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap;
+}
+.inline-input-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.inline-input-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-faint);
+  letter-spacing: 0.04em;
+}
+.inline-input input { max-width: 200px; }
+
+/* ============ ALERT ============ */
+.alert {
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  display: flex; gap: 12px;
+  border: 1px solid;
+}
+.alert-warn   { background: var(--warn-bg);   border-color: var(--warn-border);   color: var(--warn); }
+.alert-info   { background: var(--info-bg);   border-color: var(--info-border);   color: var(--info); }
+.alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+.alert strong { color: inherit; font-weight: 700; }
+.alert-icon {
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-family: var(--font-display);
+  width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: currentColor;
+  color: #fff;
+}
+.alert-warn .alert-icon { background: var(--warn); }
+.alert-info .alert-icon { background: var(--info); }
+.alert-danger .alert-icon { background: var(--danger); }
+
+/* ============ CHECKLIST ============ */
+.checklist-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.checklist-item:last-child { border-bottom: none; }
+.checklist-cb {
+  width: 18px; height: 18px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  transition: all 0.15s;
+}
+.checklist-cb:hover { border-color: var(--accent); }
+.checklist-cb:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.checklist-cb:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px; top: 0px;
+  width: 5px; height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.checklist-text { flex: 1; font-size: 13px; color: var(--text); line-height: 1.55; }
+.checklist-text.checked { text-decoration: line-through; color: var(--text-dim); }
+.checklist-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 3px;
+  border: 1px solid;
+}
+.badge-req { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+.badge-opt { background: var(--bg-alt); color: var(--text-dim); border-color: var(--border-strong); }
+.badge-rs  { background: var(--accent-light); color: var(--accent-dark); border-color: var(--accent); }
+.badge-i4  { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+.badge-pb  { background: var(--br-bg); color: var(--br-color); border-color: var(--br-color); }
+.checklist-subhead {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding: 16px 0 6px;
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+}
+
+/* ============ PROGETTI/SOFTWARE ITEM ============ */
+.list-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  background: var(--bg-alt);
+}
+.list-item-sw {
+  border-color: var(--sw-color);
+  background: linear-gradient(90deg, var(--sw-bg) 0%, var(--bg-alt) 100%);
+}
+.list-item-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+.list-item-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.list-item-sw .list-item-num { color: var(--sw-color); }
+.list-item-sub-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+.list-item-field { margin-bottom: 10px; }
+.list-item-field:last-child { margin-bottom: 0; }
+.list-item-field input,
+.list-item-field textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.list-item-field textarea { min-height: 60px; resize: vertical; }
+.list-item-field input:focus,
+.list-item-field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ============ BUTTONS ============ */
+.btn {
+  font-family: var(--font-display);
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  transition: all 0.18s;
+  display: inline-flex; align-items: center; gap: 8px;
+  letter-spacing: -0.005em;
+}
+.btn:hover {
+  border-color: var(--text-muted);
+  background: var(--bg-alt);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+.btn-ghost-accent {
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  border-color: var(--accent);
+}
+.btn-ghost-accent:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-navy {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+.btn-navy:hover {
+  background: #1b2e45;
+  border-color: #1b2e45;
+}
+.btn-danger-ghost {
+  color: var(--danger);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+.btn-danger-ghost:hover {
+  border-color: var(--danger);
+  background: #fce5e3;
+}
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ============ BOTTOM NAV ============ */
+.bottom-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+.bottom-nav .btn { padding: 12px 24px; font-size: 14px; }
+
+/* ============ TOAST ============ */
+.toast {
+  position: fixed; bottom: 32px; right: 32px;
+  background: var(--navy);
+  border: 1px solid var(--accent);
+  color: #fff;
+  padding: 14px 22px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 12px 40px rgba(13, 27, 42, 0.25);
+  z-index: 9999;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  font-family: var(--font-display);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ============ FLAGS / SCORING ============ */
+.flag-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.flag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 100px;
+  border: 1px solid;
+  display: inline-flex; align-items: center; gap: 7px;
+  letter-spacing: 0.02em;
+}
+.flag-green  { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
+.flag-orange { background: var(--warn-bg);      border-color: var(--warn-border); color: var(--warn); }
+.flag-red    { background: var(--danger-bg);    border-color: var(--danger-border); color: var(--danger); }
+.flag-blue   { background: var(--info-bg);      border-color: var(--info-border); color: var(--info); }
+
+.scoring-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.score-card {
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.score-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--border-strong);
+}
+.score-card.high::before { background: var(--accent); }
+.score-card.high { background: var(--accent-light); border-color: var(--accent); }
+.score-card.mid::before  { background: var(--warn); }
+.score-card.mid { background: var(--warn-bg); border-color: var(--warn-border); }
+.score-card.low::before  { background: var(--text-faint); }
+
+.score-product {
+  font-family: var(--font-display);
+  font-size: 14px; font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  letter-spacing: -0.005em;
+}
+.score-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+.score-bar-wrap {
+  background: rgba(13, 27, 42, 0.08);
+  border-radius: 100px;
+  height: 4px;
+  overflow: hidden;
+}
+.score-bar-fill { height: 100%; border-radius: 100px; transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.score-high-fill { background: var(--accent); }
+.score-mid-fill  { background: var(--warn); }
+.score-low-fill  { background: var(--text-faint); }
+.score-pct {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 8px;
+  letter-spacing: 0.04em;
+}
+.score-pct.high { color: var(--accent-dark); }
+.score-pct.mid  { color: var(--warn); }
+.score-pct.low  { color: var(--text-dim); }
+
+/* ============ SINTESI ============ */
+.sintesi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+.sin-row {
+  display: flex; flex-direction: column;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.sin-row:last-child { border-bottom: none; }
+.sin-label {
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight: 500;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+.sin-value {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+}
+.sin-value.empty { color: var(--text-faint); font-style: italic; }
+.sin-note {
+  grid-column: 1 / -1;
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-top: 8px;
+  border-bottom: 1px solid var(--accent) !important;
+}
+.sin-note .sin-label { color: var(--accent-dark); }
+.sin-note .sin-value { font-size: 13px; color: var(--text); }
+.sin-progetti { grid-column: 1 / -1; padding-top: 12px; }
+.sin-progetto-item {
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 8px;
+}
+.sin-progetto-item strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  display: block;
+  margin-bottom: 6px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sin-progetto-item p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.area-divider {
+  margin: 32px 0 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  display: flex; align-items: center; gap: 14px;
+}
+.area-divider::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: var(--border);
+}
+
+.sintesi-actions {
+  display: flex; gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.sintesi-actions .btn { font-size: 14px; padding: 13px 28px; }
+
+/* ============ MOBILE ============ */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .content { padding: 32px 20px 100px; }
+  .meta-bar { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .row-2, .row-3 { grid-template-columns: 1fr; gap: 16px; }
+  .scoring-grid { grid-template-columns: 1fr; }
+  .sintesi-grid { grid-template-columns: 1fr; }
+  .section-hero-title { font-size: 32px; }
+}
+
+/* ============ PRINT ============ */
+@media print {
+  body::before { display: none; }
+  .sidebar, .top-header, .bottom-nav, .btn, .toast { display: none !important; }
+  .main { margin-left: 0; padding-top: 0; }
+  .page-section { display: block !important; }
+  body { background: #fff; color: #000; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="top-header">
+  <div class="logo-wrap">
+    <div class="logo-italia">
+      <span class="logo-white">LEYTON</span><span class="logo-orange">ITALIA</span>
+    </div>
+    <div class="logo-sub-block">Uso interno · Consulenti</div>
+  </div>
+  <div class="header-divider"></div>
+  <div class="header-title"><strong>Assessment Cliente</strong> · Mappa del Valore</div>
+  <div class="progress-wrap">
+    <div class="progress-bar-top"><div class="progress-fill-top" id="prog-top"></div></div>
+    <div class="progress-pct" id="prog-pct">0%</div>
+  </div>
+  <div class="header-badge"><span class="dot"></span> Riservato</div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="nav-section-label">Dati Aziendali</div>
+  <div class="nav-item active" onclick="goTo(0)" id="nav-0">
+    <span class="nav-num">01</span>
+    <span class="nav-label">Anagrafica &amp; Dimensione</span>
+    <span class="nav-dot" id="dot-0"></span>
+  </div>
+  <div class="nav-item" onclick="goTo(1)" id="nav-1">
+    <span class="nav-num">02</span>
+    <span class="nav-label">R&amp;S e Innovazione</span>
+    <span class="nav-dot" id="dot-1"></span>
+  </div>
+  <div class="nav-item" onclick="goTo(2)" id="nav-2">
+    <span class="nav-num">03</span>
+    <span class="nav-label">IT, Software &amp; IP</span>
+    <span class="nav-dot" id="dot-2"></span>
+  </div>
+  <div class="nav-item" onclick="goTo(3)" id="nav-3">
+    <span class="nav-num">04</span>
+    <span class="nav-label">Industria 4.0 · IPER</span>
+    <span class="nav-dot" id="dot-3"></span>
+  </div>
+  <div class="nav-item" onclick="goTo(4)" id="nav-4">
+    <span class="nav-num">05</span>
+    <span class="nav-label">Internazionalizzazione</span>
+    <span class="nav-dot" id="dot-4"></span>
+  </div>
+  <div class="nav-item" onclick="goTo(5)" id="nav-5">
+    <span class="nav-num">06</span>
+    <span class="nav-label">Energia &amp; Sostenibilità</span>
+    <span class="nav-dot" id="dot-5"></span>
+  </div>
+  <div class="nav-item" onclick="goTo(6)" id="nav-6">
+    <span class="nav-num">07</span>
+    <span class="nav-label">Bandi &amp; Finanza</span>
+    <span class="nav-dot" id="dot-6"></span>
+  </div>
+  <div class="nav-section-label">Documentazione</div>
+  <div class="nav-item" onclick="goTo(7)" id="nav-7">
+    <span class="nav-num">08</span>
+    <span class="nav-label">Checklist Documenti</span>
+    <span class="nav-dot" id="dot-7"></span>
+  </div>
+  <div class="nav-section-label">Output</div>
+  <div class="nav-item" onclick="goTo(8)" id="nav-8">
+    <span class="nav-num">09</span>
+    <span class="nav-label">Scoring Prodotti</span>
+    <span class="nav-dot" id="dot-8"></span>
+  </div>
+  <div class="nav-item" onclick="goTo(9)" id="nav-9">
+    <span class="nav-num">10</span>
+    <span class="nav-label">Note &amp; Follow-up</span>
+    <span class="nav-dot" id="dot-9"></span>
+  </div>
+</nav>
+
+<div class="main">
+<div class="content">
+
+<!-- META BAR -->
+<div class="meta-bar">
+  <div class="meta-field">
+    <label>Ragione sociale</label>
+    <input type="text" id="meta-rs" placeholder="Esempio Srl" oninput="saveMeta()">
+  </div>
+  <div class="meta-field">
+    <label>BP / Consulente</label>
+    <input type="text" id="meta-bp" placeholder="Nome cognome" value="Claudio Gallerini" oninput="saveMeta()">
+  </div>
+  <div class="meta-field">
+    <label>Data assessment</label>
+    <input type="date" id="meta-date" oninput="saveMeta()">
+  </div>
+  <div class="meta-field">
+    <label>Fase</label>
+    <select id="meta-fase" onchange="saveMeta()">
+      <option>Prima call</option>
+      <option>Pre-audit</option>
+      <option>Audit</option>
+      <option>Follow-up</option>
+    </select>
+  </div>
+</div>
+
+<!-- ============= SEZIONE 0: ANAGRAFICA ============= -->
+<section class="page-section active" id="sec-0">
+  <div class="section-hero">
+    <div class="section-hero-meta">
+      <span class="section-hero-num">01 / 10</span>
+      <span class="section-hero-tag">Dati Aziendali</span>
+      <span class="section-hero-line"></span>
+    </div>
+    <h1 class="section-hero-title">Anagrafica e dimensione aziendale.</h1>
+    <p class="section-hero-sub">Raccogli questi dati prima dell'audit: determinano la classificazione PMI, l'ammissibilità alle agevolazioni e le aliquote applicabili. Verificare sempre il perimetro di gruppo (imprese associate e collegate).</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Dati identificativi</div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Codice ATECO principale</div>
+        <div class="q-hint">Verificare coerenza tra attività reale e codice iscritto in CCIAA. Settore manifatturiero (sez. C) più idoneo per R&amp;S, 4.0 e Sabatini.</div>
+        <input type="text" id="ateco" placeholder="Es. 28.12" oninput="saveQ('ateco',this.value)">
+      </div>
+      <div class="q-block">
+        <div class="q-label">Codici ATECO secondari</div>
+        <input type="text" id="ateco_sec" placeholder="Es. 72.19, 62.01" oninput="saveQ('ateco_sec',this.value)">
+      </div>
+    </div>
+    <div class="row-3">
+      <div class="q-block">
+        <div class="q-label">Forma giuridica</div>
+        <div class="radio-group" id="rg-forma">
+          <label onclick="selectRadio('forma','Srl')">Srl</label>
+          <label onclick="selectRadio('forma','SpA')">SpA</label>
+          <label onclick="selectRadio('forma','SAS/SNC')">SAS/SNC</label>
+          <label onclick="selectRadio('forma','Cooperativa')">Cooperativa</label>
+          <label onclick="selectRadio('forma','Altro')">Altro</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Regione / sede operativa</div>
+        <input type="text" id="regione" placeholder="Es. Toscana, Lombardia" oninput="saveQ('regione',this.value)">
+      </div>
+      <div class="q-block">
+        <div class="q-label">Codice fiscale / P.IVA</div>
+        <input type="text" id="piva" placeholder="IT..." oninput="saveQ('piva',this.value)">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Dimensione e classificazione</div>
+    <div class="alert alert-info"><div class="alert-icon">i</div><div>La classificazione PMI / Grande Impresa determina aliquote e massimali. Verificare <strong>sempre</strong> il perimetro di gruppo (imprese associate e collegate). La classificazione è su base consolidata.</div></div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Dimensione aziendale</div>
+        <div class="radio-group" id="rg-dim">
+          <label onclick="selectRadio('dim','Micro (<10)')">Micro (&lt;10 dip.)</label>
+          <label onclick="selectRadio('dim','Piccola (<50)')">Piccola (&lt;50)</label>
+          <label onclick="selectRadio('dim','Media (<250)')">Media (&lt;250)</label>
+          <label onclick="selectRadio('dim','Grande (≥250)')">Grande (≥250)</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">N° dipendenti totali (FTE)</div>
+        <input type="text" id="dipendenti" placeholder="Es. 45" oninput="saveQ('dipendenti',this.value)">
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Fascia di fatturato</div>
+        <div class="radio-group" id="rg-fatturato">
+          <label onclick="selectRadio('fatturato','<2M€')">&lt;2M€</label>
+          <label onclick="selectRadio('fatturato','2-10M€')">2–10M€</label>
+          <label onclick="selectRadio('fatturato','10-50M€')">10–50M€</label>
+          <label onclick="selectRadio('fatturato','>50M€')">&gt;50M€</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Appartiene a un gruppo?</div>
+        <div class="radio-group" id="rg-gruppo">
+          <label onclick="selectRadio('gruppo','Sì - controllante')">Sì (controllante)</label>
+          <label onclick="selectRadio('gruppo','Sì - controllata')">Sì (controllata)</label>
+          <label onclick="selectRadio('gruppo','Sì - collegata')">Sì (collegata)</label>
+          <label onclick="selectRadio('gruppo','No')">No — indipendente</label>
+        </div>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Bilancio approvato disponibile?</div>
+        <div class="radio-group" id="rg-bilancio">
+          <label onclick="selectRadio('bilancio','Sì - ultimo es.')">Sì, ultimo esercizio</label>
+          <label onclick="selectRadio('bilancio','Sì - 3 anni')">Sì, ultimi 3 anni</label>
+          <label onclick="selectRadio('bilancio','No')">No / in approvazione</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Concordato preventivo biennale?</div>
+        <div class="q-hint danger">Il concordato preventivo biennale è INCOMPATIBILE con Iperammortamento 2026. Verificare prima di proporre beni 4.0.</div>
+        <div class="radio-group" id="rg-concord">
+          <label onclick="selectRadio('concord','Sì - aderente')">Sì — aderente</label>
+          <label onclick="selectRadio('concord','No')">No</label>
+          <label onclick="selectRadio('concord','Non so')">Non so</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div></div>
+    <button class="btn btn-primary" onclick="goTo(1)">R&amp;S e Innovazione →</button>
+  </div>
+</section>
+
+<!-- ============= SEZIONE 1: R&S ============= -->
+<section class="page-section" id="sec-1">
+  <div class="section-hero">
+    <div class="section-hero-meta">
+      <span class="section-hero-num">02 / 10</span>
+      <span class="section-hero-tag">Crediti d'imposta</span>
+      <span class="section-hero-line"></span>
+    </div>
+    <h1 class="section-hero-title">Ricerca, sviluppo e innovazione.</h1>
+    <p class="section-hero-sub">Art. 1 cc. 200–202 L. 160/2019 — Prorogato al 31/12/2031 dalla LdB 2026. Credito in compensazione F24 senza comunicazione preventiva.</p>
+  </div>
+
+  <div class="alert alert-warn">
+    <div class="alert-icon">!</div>
+    <div><strong>Attenzione perizia:</strong> La perizia tecnica asseverata di un ingegnere/perito iscritto all'albo è obbligatoria per fruire del credito. Senza timesheet analitici firmati, il credito è indefendibile in sede di verifica.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Attività di R&amp;S / Innovazione</div>
+    <div class="q-block">
+      <div class="q-label">Svolge attività di R&amp;S o Innovazione Tecnologica?</div>
+      <div class="radio-group" id="rg-rs_attivi">
+        <label onclick="selectRadio('rs_attivi','Sì strutturata')">Sì — strutturata con team dedicato</label>
+        <label onclick="selectRadio('rs_attivi','Sì informale')">Sì — informalmente</label>
+        <label onclick="selectRadio('rs_attivi','No')">No</label>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Descrizione progetti interni (ultimi 3 anni)</div>
+      <div class="q-hint">Per ogni progetto: obiettivo tecnico, incertezza affrontata, risorse impiegate.</div>
+      <div id="progetti-list"></div>
+      <button class="btn btn-ghost-accent btn-sm" style="margin-top:8px" onclick="addProgetto()">+ Aggiungi progetto</button>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Personale dedicato a R&amp;S/IT (anche parziale)?</div>
+        <div class="radio-group" id="rg-rs_personale">
+          <label onclick="selectRadio('rs_personale','Ingegneri/ricercatori')">Ingegneri/ricercatori interni</label>
+          <label onclick="selectRadio('rs_personale','IT/sviluppatori')">IT/sviluppatori</label>
+          <label onclick="selectRadio('rs_personale','Solo esterni')">Solo consulenti esterni</label>
+          <label onclick="selectRadio('rs_personale','No')">No</label>
+        </div>
+        <div class="inline-input">
+          <span class="inline-input-label">N° persone coinvolte</span>
+          <input type="text" id="rs_persone_num" placeholder="Es. 4" oninput="saveQ('rs_persone_num',this.value)" style="max-width:90px">
+          <span class="inline-input-hint">dato utile per stima beneficio nel RDM</span>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Spese annue stimate in R&amp;S/Innovazione</div>
+        <div class="radio-group" id="rg-rs_costi">
+          <label onclick="selectRadio('rs_costi','<50k€')">&lt;50k€</label>
+          <label onclick="selectRadio('rs_costi','50-200k€')">50–200k€</label>
+          <label onclick="selectRadio('rs_costi','200k-1M€')">200k–1M€</label>
+          <label onclick="selectRadio('rs_costi','>1M€')">&gt;1M€</label>
+        </div>
+        <div class="inline-input">
+          <span class="inline-input-label">Importo preciso (€)</span>
+          <input type="text" id="rs_costi_preciso" placeholder="Es. 320.000" oninput="saveQ('rs_costi_preciso',this.value)" style="max-width:200px">
+        </div>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Timesheet analitici in uso?</div>
+        <div class="q-hint danger">Senza timesheet, il credito è indefendibile in verifica.</div>
+        <div class="radio-group" id="rg-rs_timesheet">
+          <label onclick="selectRadio('rs_timesheet','Sì sistematici')">Sì, sistematicamente</label>
+          <label onclick="selectRadio('rs_timesheet','Parzialmente')">Parzialmente</label>
+          <label onclick="selectRadio('rs_timesheet','No')">No</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Ha già fruito del Credito R&amp;S in passato?</div>
+        <div class="radio-group" id="rg-rs_passato">
+          <label onclick="selectRadio('rs_passato','Sì con perizia');toggleAnniCredito(true)">Sì, con perizia</label>
+          <label onclick="selectRadio('rs_passato','Sì senza perizia');toggleAnniCredito(true)">Sì, senza perizia</label>
+          <label onclick="selectRadio('rs_passato','No');toggleAnniCredito(false)">No</label>
+          <label onclick="selectRadio('rs_passato','Non so');toggleAnniCredito(false)">Non so</label>
+        </div>
+        <div id="anni-credito-box" style="display:none;margin-top:12px">
+          <div class="inline-input-label" style="margin-bottom:6px">Anni di fruizione</div>
+          <input type="text" id="rs_anni_credito" placeholder="Es. 2021, 2022, 2023" oninput="saveQ('rs_anni_credito',this.value)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tipologie specifiche</div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Contratti di ricerca con università o EPR?</div>
+        <div class="radio-group" id="rg-rs_commesse">
+          <label onclick="selectRadio('rs_commesse','Sì')">Sì</label>
+          <label onclick="selectRadio('rs_commesse','No')">No</label>
+          <label onclick="selectRadio('rs_commesse','In valutazione')">In valutazione</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Attività di ideazione estetica / Design industriale?</div>
+        <div class="q-hint">Applicabile a moda, arredo, automotive, packaging (c. 202)</div>
+        <div class="radio-group" id="rg-rs_design">
+          <label onclick="selectRadio('rs_design','Sì')">Sì</label>
+          <label onclick="selectRadio('rs_design','No')">No</label>
+        </div>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Innovazione orientata a sostenibilità / efficienza energetica? (c. 201-bis — aliquota maggiorata)</div>
+      <div class="check-group" id="cg-rs_green">
+        <label><input type="checkbox" value="Economia circolare" onchange="saveCheck('rs_green','cg-rs_green')"> Economia circolare</label>
+        <label><input type="checkbox" value="Riduzione CO₂" onchange="saveCheck('rs_green','cg-rs_green')"> Riduzione CO₂/emissioni</label>
+        <label><input type="checkbox" value="IoT/AI/Big Data" onchange="saveCheck('rs_green','cg-rs_green')"> IoT / AI / Big Data applicati</label>
+        <label><input type="checkbox" value="Digital twin" onchange="saveCheck('rs_green','cg-rs_green')"> Digital twin / simulazione</label>
+        <label><input type="checkbox" value="No" onchange="saveCheck('rs_green','cg-rs_green')"> No</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-prosp">
+    <div class="card-title">Pianificazione e prospettiva — R&amp;S</div>
+    <div class="q-block">
+      <div class="q-label">Avete progetti di R&amp;S/Innovazione pianificati nei prossimi 18-24 mesi?</div>
+      <div class="radio-group" id="rg-rs_pipeline">
+        <label onclick="selectRadio('rs_pipeline','Sì - già a budget')">Sì — già a budget</label>
+        <label onclick="selectRadio('rs_pipeline','Sì - in valutazione')">Sì — in valutazione</label>
+        <label onclick="selectRadio('rs_pipeline','No')">No</label>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Descrizione sintetica e budget indicativo</div>
+      <textarea id="rs_pipeline_desc" oninput="saveQ('rs_pipeline_desc',this.value)" placeholder="Es. Sviluppo nuova linea prodotto con sensori IoT integrati. Budget stimato: 400k€ in 2 anni..."></textarea>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Obiettivo principale dell'imprenditore/management nei prossimi 3 anni</div>
+      <div class="q-hint info">Questa risposta orienta l'intera proposta commerciale e la struttura del RDM.</div>
+      <div class="radio-group" id="rg-obiettivo_strategico">
+        <label onclick="selectRadio('obiettivo_strategico','Crescita fatturato')">Crescita fatturato</label>
+        <label onclick="selectRadio('obiettivo_strategico','Riduzione carico fiscale')">Riduzione carico fiscale</label>
+        <label onclick="selectRadio('obiettivo_strategico','Espansione estera')">Espansione estera</label>
+        <label onclick="selectRadio('obiettivo_strategico','Innovazione prodotto/processo')">Innovazione prodotto/processo</label>
+        <label onclick="selectRadio('obiettivo_strategico','Efficienza operativa')">Efficienza operativa</label>
+        <label onclick="selectRadio('obiettivo_strategico','Passaggio generazionale')">Passaggio generazionale</label>
+        <label onclick="selectRadio('obiettivo_strategico','Sostenibilità/ESG')">Sostenibilità / ESG</label>
+        <label onclick="selectRadio('obiettivo_strategico','Altro')">Altro</label>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Note libere sull'obiettivo strategico</div>
+      <textarea id="obiettivo_note" oninput="saveQ('obiettivo_note',this.value)" placeholder="Es. L'imprenditore vuole ridurre la pressione fiscale sui prossimi 3 anni prima di cedere quote a un fondo. Priorità: Patent Box e crediti R&S già maturati..."></textarea>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="goTo(0)">← Anagrafica</button>
+    <button class="btn btn-primary" onclick="goTo(2)">IT e Software →</button>
+  </div>
+</section>
+
+<!-- ============= SEZIONE 2: IT + IP ============= -->
+<section class="page-section" id="sec-2">
+  <div class="section-hero">
+    <div class="section-hero-meta">
+      <span class="section-hero-num">03 / 10</span>
+      <span class="section-hero-tag">Proprietà intellettuale</span>
+      <span class="section-hero-line"></span>
+    </div>
+    <h1 class="section-hero-title">IT, software proprietario e proprietà intellettuale.</h1>
+    <p class="section-hero-sub">Software sviluppato internamente, brevetti, know-how e disegni sono tutti asset IP qualificanti per Patent Box (D.L. 146/2021) e CIIT. Raccogli tutte le informazioni in questa sezione.</p>
+  </div>
+
+  <div class="alert alert-warn">
+    <div class="alert-icon">!</div>
+    <div><strong>SaaS di terzi:</strong> Il SaaS non capitalizzabile non qualifica per Allegato B beni immateriali 4.0. Il software sviluppato internamente invece può qualificare sia per CIIT sia per Patent Box se registrato alla SIAE.</div>
+  </div>
+
+  <div class="card card-sw">
+    <div class="card-title">Software proprietario e sviluppo IT</div>
+    <div class="q-block">
+      <div class="q-label">Sviluppa software proprietario internamente?</div>
+      <div class="radio-group" id="rg-sw_proprietario">
+        <label onclick="selectRadio('sw_proprietario','Sì gestionale/ERP')">Sì — gestionale/ERP custom</label>
+        <label onclick="selectRadio('sw_proprietario','Sì prodotto digitale')">Sì — prodotto/servizio digitale</label>
+        <label onclick="selectRadio('sw_proprietario','Sì embedded')">Sì — embedded/firmware</label>
+        <label onclick="selectRadio('sw_proprietario','No')">No</label>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Software sviluppati</div>
+      <div class="q-hint info">Per ogni software: nome, funzionalità principali, anno di avvio sviluppo, se è ancora in evoluzione attiva, se genera revenue o riduce costi interni.</div>
+      <div id="software-list"></div>
+      <button class="btn btn-ghost-accent btn-sm" style="margin-top:8px" onclick="addSoftware()">+ Aggiungi software</button>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Team IT / sviluppo interno</div>
+        <div class="radio-group" id="rg-sw_team">
+          <label onclick="selectRadio('sw_team','Team >3')">Team strutturato (&gt;3 pers.)</label>
+          <label onclick="selectRadio('sw_team','1-3 sviluppatori')">1–3 sviluppatori</label>
+          <label onclick="selectRadio('sw_team','Solo esterno')">Solo esternalizzato</label>
+          <label onclick="selectRadio('sw_team','No IT')">No IT interno</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Investimenti annui in IT/software (inclusi stipendi)</div>
+        <div class="radio-group" id="rg-sw_investi">
+          <label onclick="selectRadio('sw_investi','<50k€')">&lt;50k€</label>
+          <label onclick="selectRadio('sw_investi','50-200k€')">50–200k€</label>
+          <label onclick="selectRadio('sw_investi','200k-500k€')">200k–500k€</label>
+          <label onclick="selectRadio('sw_investi','>500k€')">&gt;500k€</label>
+        </div>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Ha già registrato software alla SIAE?</div>
+        <div class="q-hint info">Registrazione SIAE obbligatoria per Patent Box su software (nuovo regime D.L. 146/2021). Attiva recapture annualità precedenti.</div>
+        <div class="radio-group" id="rg-sw_siae">
+          <label onclick="selectRadio('sw_siae','Sì')">Sì</label>
+          <label onclick="selectRadio('sw_siae','No')">No</label>
+          <label onclick="selectRadio('sw_siae','Non conosce')">Non conosce SIAE</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Utilizza SaaS di terzi o sviluppa SaaS propri?</div>
+        <div class="radio-group" id="rg-sw_saas">
+          <label onclick="selectRadio('sw_saas','Solo SaaS terzi')">Solo utilizzo SaaS terzi</label>
+          <label onclick="selectRadio('sw_saas','Sviluppa SaaS')">Sviluppa SaaS propri</label>
+          <label onclick="selectRadio('sw_saas','Entrambi')">Entrambi</label>
+          <label onclick="selectRadio('sw_saas','Nessuno')">Nessuno</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-br">
+    <div class="card-title">Brevetti e know-how</div>
+    <div class="alert alert-info">
+      <div class="alert-icon">i</div>
+      <div><strong>Patent Box — nuovo regime D.L. 146/2021:</strong> Maggiorazione 110% sui costi R&amp;S correlati al bene IP. Il nexus ratio è eliminato. Verifica critica: il bene IP deve contribuire economicamente al reddito (Provv. AdE 15/02/2022, §4.2 e 7).</div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Brevetti attivi o in iter di deposito?</div>
+        <div class="radio-group" id="rg-pb_brevetti">
+          <label onclick="selectRadio('pb_brevetti','Brevetti nazionali')">Sì — nazionali</label>
+          <label onclick="selectRadio('pb_brevetti','Brevetti EU/int.')">Sì — europei/internazionali</label>
+          <label onclick="selectRadio('pb_brevetti','In iter')">In iter di deposito</label>
+          <label onclick="selectRadio('pb_brevetti','Depositato in attesa concessione')">Depositato — in attesa</label>
+          <label onclick="selectRadio('pb_brevetti','No')">No</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Know-how riservato e tracciato (segreto industriale)?</div>
+        <div class="q-hint danger">Il know-how non è valorizzabile ai sensi del nuovo Patent Box D.L. 146/2021. Era ammesso nel vecchio regime. Raccogliere a fini di mappatura IP, non computare nel beneficio.</div>
+        <div class="radio-group" id="rg-pb_know">
+          <label onclick="selectRadio('pb_know','Sì documentato')">Sì, documentato</label>
+          <label onclick="selectRadio('pb_know','Sì non doc.')">Sì, non documentato</label>
+          <label onclick="selectRadio('pb_know','No')">No</label>
+        </div>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Descrizione del/dei brevetto/i</div>
+      <div class="q-hint">Per ciascun brevetto: titolo, numero di deposito se disponibile, anno, oggetto tecnico dell'invenzione, prodotti/processi coperti.</div>
+      <textarea id="pb_brevetti_desc" oninput="saveQ('pb_brevetti_desc',this.value)" placeholder="Es. Brevetto IT102020000012345 — metodo di controllo adattivo per sistemi CNC — depositato 2020 — copre il processo di lavorazione del modello X..."></textarea>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Il bene IP contribuisce direttamente al reddito d'impresa?</div>
+      <div class="q-hint danger">VERIFICA CRITICA — Provv. AdE 15/02/2022 §4.2 e 7: nel dossier Patent Box la Sezione A deve contenere un paragrafo esplicito che colleghi il bene IP alla formazione del reddito.</div>
+      <div class="radio-group" id="rg-pb_reddito">
+        <label onclick="selectRadio('pb_reddito','Sì chiaramente')">Sì — royalties, licenze, prodotti IP-based</label>
+        <label onclick="selectRadio('pb_reddito','Indirettamente')">Indirettamente</label>
+        <label onclick="selectRadio('pb_reddito','Non applicabile')">Non applicabile</label>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Ha già usufruito del Patent Box?</div>
+      <div class="radio-group" id="rg-pb_passato">
+        <label onclick="selectRadio('pb_passato','Vecchio regime pre-2021');toggleAnniPB(true)">Vecchio regime pre-2021</label>
+        <label onclick="selectRadio('pb_passato','Nuovo regime D.L.146/2021');toggleAnniPB(true)">Nuovo regime D.L. 146/2021</label>
+        <label onclick="selectRadio('pb_passato','No');toggleAnniPB(false)">No</label>
+        <label onclick="selectRadio('pb_passato','Non so');toggleAnniPB(false)">Non so</label>
+      </div>
+      <div id="anni-pb-box" style="display:none;margin-top:12px">
+        <div class="inline-input-label" style="margin-bottom:6px">Anni di fruizione Patent Box</div>
+        <input type="text" id="pb_anni" placeholder="Es. 2021, 2022, 2023" oninput="saveQ('pb_anni',this.value)">
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-ds">
+    <div class="card-title">Marchi, disegni e modelli</div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Marchi registrati?</div>
+        <div class="radio-group" id="rg-pb_marchi">
+          <label onclick="selectRadio('pb_marchi','Sì nazionali')">Sì — nazionali</label>
+          <label onclick="selectRadio('pb_marchi','Sì UE/int.')">Sì — UE/internazionali</label>
+          <label onclick="selectRadio('pb_marchi','No')">No</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Disegni o modelli ornamentali registrati?</div>
+        <div class="radio-group" id="rg-pb_disegni">
+          <label onclick="selectRadio('pb_disegni','Sì')">Sì</label>
+          <label onclick="selectRadio('pb_disegni','No')">No</label>
+          <label onclick="selectRadio('pb_disegni','Non so')">Non so</label>
+        </div>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Descrizione marchi / disegni / modelli</div>
+      <div class="q-hint">Per marchi: nome, classe merceologica, paesi di registrazione. Per disegni: oggetto, anno di registrazione, numero di deposito.</div>
+      <textarea id="pb_marchi_desc" oninput="saveQ('pb_marchi_desc',this.value)" placeholder="Es. Marchio 'ACME' registrato in classe 7 (macchine) e 42 (servizi tecnici) — UE e Italia — dal 2018..."></textarea>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="goTo(1)">← R&amp;S</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Industria 4.0 →</button>
+  </div>
+</section>
+
+<!-- ============= SEZIONE 3: INDUSTRIA 4.0 ============= -->
+<section class="page-section" id="sec-3">
+  <div class="section-hero">
+    <div class="section-hero-meta">
+      <span class="section-hero-num">04 / 10</span>
+      <span class="section-hero-tag">Iperammortamento</span>
+      <span class="section-hero-line"></span>
+    </div>
+    <h1 class="section-hero-title">Industria 4.0 — Iperammortamento.</h1>
+    <p class="section-hero-sub">LdB 2026 — credito d'imposta ~42% su IRES per beni materiali 4.0 (Allegato A). Beni immateriali Allegato B. Interconnessione obbligatoria. Pannelli fotovoltaici: voce specifica prevista dalla normativa IPER.</p>
+  </div>
+
+  <div class="alert alert-danger">
+    <div class="alert-icon">!!</div>
+    <div><strong>Incompatibilità:</strong> Concordato preventivo biennale INCOMPATIBILE con Iperammortamento 2026. Se il cliente ha aderito al concordato, questo prodotto non è proponibile. Verificare sempre prima.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Investimenti e CAPEX</div>
+    <div class="q-block">
+      <div class="q-label">Ha investito o prevede investimenti in beni strumentali tecnologici?</div>
+      <div class="radio-group" id="rg-i4_beni">
+        <label onclick="selectRadio('i4_beni','Già acquistati')">Sì — già acquistati e interconnessi</label>
+        <label onclick="selectRadio('i4_beni','In piano CAPEX')">Sì — in piano CAPEX 2025–2026</label>
+        <label onclick="selectRadio('i4_beni','In valutazione')">In valutazione</label>
+        <label onclick="selectRadio('i4_beni','No')">No</label>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Valore CAPEX beni 4.0 previsto</div>
+        <div class="radio-group" id="rg-i4_capex">
+          <label onclick="selectRadio('i4_capex','<100k€')">&lt;100k€</label>
+          <label onclick="selectRadio('i4_capex','100-500k€')">100–500k€</label>
+          <label onclick="selectRadio('i4_capex','500k-2M€')">500k–2M€</label>
+          <label onclick="selectRadio('i4_capex','>2M€')">&gt;2M€</label>
+        </div>
+        <div class="inline-input">
+          <span class="inline-input-label">Importo preciso (€)</span>
+          <input type="text" id="i4_capex_preciso" placeholder="Es. 750.000" oninput="saveQ('i4_capex_preciso',this.value)" style="max-width:200px">
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">ERP / MES per interconnessione macchinari?</div>
+        <div class="q-hint">Requisito obbligatorio per qualifica beni 4.0.</div>
+        <div class="radio-group" id="rg-i4_erp">
+          <label onclick="selectRadio('i4_erp','ERP strutturato')">ERP strutturato (SAP, Oracle, Zucchetti…)</label>
+          <label onclick="selectRadio('i4_erp','Sistema custom')">Sistema custom/parziale</label>
+          <label onclick="selectRadio('i4_erp','No')">No — gestione manuale</label>
+        </div>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Tipologie beni 4.0 di interesse (Allegato A)</div>
+      <div class="check-group" id="cg-i4_robot">
+        <label><input type="checkbox" value="Robot collaborativi" onchange="saveCheck('i4_robot','cg-i4_robot')"> Robot collaborativi</label>
+        <label><input type="checkbox" value="CNC" onchange="saveCheck('i4_robot','cg-i4_robot')"> CNC / controllo numerico</label>
+        <label><input type="checkbox" value="Stampa 3D" onchange="saveCheck('i4_robot','cg-i4_robot')"> Stampa 3D</label>
+        <label><input type="checkbox" value="Vision systems" onchange="saveCheck('i4_robot','cg-i4_robot')"> Vision / sensori</label>
+        <label><input type="checkbox" value="AGV/magazzino" onchange="saveCheck('i4_robot','cg-i4_robot')"> AGV / magazzino automatico</label>
+        <label><input type="checkbox" value="Digital twin" onchange="saveCheck('i4_robot','cg-i4_robot')"> Digital twin / simulazione</label>
+        <label><input type="checkbox" value="Software All.B" onchange="saveCheck('i4_robot','cg-i4_robot')"> Software Allegato B (MES, PLM, ERP)</label>
+      </div>
+      <div class="inline-input">
+        <span class="inline-input-label">Altro</span>
+        <input type="text" id="i4_robot_altro" placeholder="Specificare bene non in elenco..." oninput="saveQ('i4_robot_altro',this.value)" style="max-width:280px">
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Libro cespiti aggiornato disponibile?</div>
+        <div class="radio-group" id="rg-i4_cespiti">
+          <label onclick="selectRadio('i4_cespiti','Sì')">Sì</label>
+          <label onclick="selectRadio('i4_cespiti','No')">No</label>
+          <label onclick="selectRadio('i4_cespiti','Parziale')">Solo parzialmente</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Presenza di impianti di produzione di energia da fonti rinnovabili (FV)?</div>
+        <div class="q-hint info">I pannelli FV integrati in processo produttivo con accumulo e interconnessione possono qualificare come beni Allegato A nell'Iperammortamento 2026.</div>
+        <div class="radio-group" id="rg-i4_fv">
+          <label onclick="selectRadio('i4_fv','Già installati')">Già installati</label>
+          <label onclick="selectRadio('i4_fv','In piano 2025-2026')">In piano 2025–2026</label>
+          <label onclick="selectRadio('i4_fv','In valutazione')">In valutazione</label>
+          <label onclick="selectRadio('i4_fv','No')">No</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-prosp">
+    <div class="card-title">Pianificazione e prospettiva — Investimenti</div>
+    <div class="q-block">
+      <div class="q-label">Avete investimenti in beni strumentali pianificati nei prossimi 18-24 mesi?</div>
+      <div class="radio-group" id="rg-i4_pipeline">
+        <label onclick="selectRadio('i4_pipeline','Sì - già a budget')">Sì — già a budget</label>
+        <label onclick="selectRadio('i4_pipeline','Sì - in valutazione')">Sì — in valutazione</label>
+        <label onclick="selectRadio('i4_pipeline','No')">No</label>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Descrizione e budget indicativo</div>
+      <textarea id="i4_pipeline_desc" oninput="saveQ('i4_pipeline_desc',this.value)" placeholder="Es. Sostituzione linea di fresatura CNC con 3 centri di lavoro a 5 assi interconnessi. Budget: 1,2M€ previsto nel 2026..."></textarea>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="goTo(2)">← IP &amp; Software</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Internazionalizzazione →</button>
+  </div>
+</section>
+
+<!-- ============= SEZIONE 4: INTERNAZIONALIZZAZIONE ============= -->
+<section class="page-section" id="sec-4">
+  <div class="section-hero">
+    <div class="section-hero-meta">
+      <span class="section-hero-num">05 / 10</span>
+      <span class="section-hero-tag">Export &amp; mercati</span>
+      <span class="section-hero-line"></span>
+    </div>
+    <h1 class="section-hero-title">Internazionalizzazione.</h1>
+    <p class="section-hero-sub">SIMEST Fondo 394, fiere internazionali, e-commerce estero. Attenzione: cash pooling two-way sweep incompatibile con conto dedicato SIMEST.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Export e mercati esteri</div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Quota export sul fatturato</div>
+        <div class="radio-group" id="rg-int_export">
+          <label onclick="selectRadio('int_export','>30%')">&gt;30%</label>
+          <label onclick="selectRadio('int_export','10-30%')">10–30%</label>
+          <label onclick="selectRadio('int_export','<10%')">&lt;10%</label>
+          <label onclick="selectRadio('int_export','No')">No export</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Principali mercati esteri</div>
+        <input type="text" id="int_paesi" placeholder="Es. Germania, USA, Francia" oninput="saveQ('int_paesi',this.value)">
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Partecipa a fiere internazionali?</div>
+        <div class="radio-group" id="rg-int_fiere">
+          <label onclick="selectRadio('int_fiere','Sì regolarmente')">Sì, regolarmente</label>
+          <label onclick="selectRadio('int_fiere','Occasionalmente')">Occasionalmente</label>
+          <label onclick="selectRadio('int_fiere','No')">No</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Conosce / ha usato SIMEST (Fondo 394)?</div>
+        <div class="q-hint danger">Cash pooling two-way sweep incompatibile con conto dedicato SIMEST.</div>
+        <div class="radio-group" id="rg-int_simest">
+          <label onclick="selectRadio('int_simest','Operazioni attive')">Sì, operazioni attive</label>
+          <label onclick="selectRadio('int_simest','Conosce non usato')">Conosce, non usato</label>
+          <label onclick="selectRadio('int_simest','No')">No / Non conosce</label>
+        </div>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">E-commerce internazionale?</div>
+        <div class="radio-group" id="rg-int_ecommerce">
+          <label onclick="selectRadio('int_ecommerce','Piattaforma propria')">Piattaforma propria</label>
+          <label onclick="selectRadio('int_ecommerce','Marketplace')">Marketplace (Amazon, ecc.)</label>
+          <label onclick="selectRadio('int_ecommerce','No')">No</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Sussidiarie o joint venture estere?</div>
+        <div class="radio-group" id="rg-int_sussid">
+          <label onclick="selectRadio('int_sussid','Sì')">Sì</label>
+          <label onclick="selectRadio('int_sussid','No')">No</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Note e osservazioni</div>
+    <div class="q-block">
+      <div class="q-label">Commenti liberi — Internazionalizzazione</div>
+      <div class="q-hint info">Annotare particolarità emerse durante il call: opportunità specifiche, criticità, mercati target prioritari, timing previsto.</div>
+      <textarea id="int_note" oninput="saveQ('int_note',this.value)" placeholder="Es. Interesse prioritario per mercato tedesco, partecipazione Hannover Messe 2026 già confermata..."></textarea>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="goTo(3)">← Industria 4.0</button>
+    <button class="btn btn-primary" onclick="goTo(5)">Energia &amp; Sostenibilità →</button>
+  </div>
+</section>
+
+<!-- ============= SEZIONE 5: ENERGIA ============= -->
+<section class="page-section" id="sec-5">
+  <div class="section-hero">
+    <div class="section-hero-meta">
+      <span class="section-hero-num">06 / 10</span>
+      <span class="section-hero-tag">ESG &amp; consumi</span>
+      <span class="section-hero-line"></span>
+    </div>
+    <h1 class="section-hero-title">Energia e sostenibilità.</h1>
+    <p class="section-hero-sub">Diagnosi energetica, VSME/ESG, Conto Termico 3.0. Nota: Conto Termico 3.0 non è aiuto di Stato, non impatta de minimis.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Consumi e audit</div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Audit energetico effettuato?</div>
+        <div class="radio-group" id="rg-en_audit">
+          <label onclick="selectRadio('en_audit','ISO 50001')">Sì — ISO 50001</label>
+          <label onclick="selectRadio('en_audit','Audit non cert.')">Sì — non certificato</label>
+          <label onclick="selectRadio('en_audit','No')">No</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Spesa energetica annua stimata</div>
+        <div class="radio-group" id="rg-en_spesa">
+          <label onclick="selectRadio('en_spesa','<50k€')">&lt;50k€</label>
+          <label onclick="selectRadio('en_spesa','50-200k€')">50–200k€</label>
+          <label onclick="selectRadio('en_spesa','200k-1M€')">200k–1M€</label>
+          <label onclick="selectRadio('en_spesa','>1M€')">&gt;1M€</label>
+        </div>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Fonti energetiche principali</div>
+      <div class="check-group" id="cg-en_fonti">
+        <label><input type="checkbox" value="Gas naturale" onchange="saveCheck('en_fonti','cg-en_fonti')"> Gas naturale</label>
+        <label><input type="checkbox" value="Rete elettrica" onchange="saveCheck('en_fonti','cg-en_fonti')"> Energia elettrica da rete</label>
+        <label><input type="checkbox" value="FV/rinnovabili" onchange="saveCheck('en_fonti','cg-en_fonti')"> Autoproduzione FV/rinnovabili</label>
+        <label><input type="checkbox" value="Cogenerazione" onchange="saveCheck('en_fonti','cg-en_fonti')"> Cogenerazione/calore scarto</label>
+        <label><input type="checkbox" value="Altro" onchange="saveCheck('en_fonti','cg-en_fonti')"> Altro</label>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Obiettivi di riduzione consumi/emissioni?</div>
+        <div class="radio-group" id="rg-en_obiettivi">
+          <label onclick="selectRadio('en_obiettivi','Piano formalizzato')">Sì — piano formalizzato</label>
+          <label onclick="selectRadio('en_obiettivi','Obiettivi informali')">Sì — obiettivi informali</label>
+          <label onclick="selectRadio('en_obiettivi','No')">No</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Report di sostenibilità (ESG / VSME)?</div>
+        <div class="radio-group" id="rg-en_vsme">
+          <label onclick="selectRadio('en_vsme','ESRS completo')">Sì — ESRS completo</label>
+          <label onclick="selectRadio('en_vsme','VSME semplificato')">Sì — VSME semplificato</label>
+          <label onclick="selectRadio('en_vsme','No')">No</label>
+          <label onclick="selectRadio('en_vsme','In corso')">In corso</label>
+        </div>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Interventi su edifici o impianti termici previsti? (Conto Termico 3.0)</div>
+      <div class="q-hint info">Il Conto Termico 3.0 non è aiuto di Stato e non impatta il plafond de minimis.</div>
+      <div class="radio-group" id="rg-en_ct">
+        <label onclick="selectRadio('en_ct','Riqualif. edifici')">Sì — riqualificazione edifici</label>
+        <label onclick="selectRadio('en_ct','Impianti termici')">Sì — impianti termici industriali</label>
+        <label onclick="selectRadio('en_ct','No')">No</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Certificazioni in possesso</div>
+    <div class="q-block">
+      <div class="q-label">Certificazioni ambientali e di sistema</div>
+      <div class="q-hint info">Spuntare tutte le certificazioni attualmente in possesso. Sono rilevanti per bandi, VSME/ESG, qualifica fornitori e accesso a strumenti agevolati.</div>
+      <div class="check-group" id="cg-en_certificazioni">
+        <label><input type="checkbox" value="ISO 14001" onchange="saveCheck('en_certificazioni','cg-en_certificazioni')"> ISO 14001 (Ambiente)</label>
+        <label><input type="checkbox" value="ISO 50001" onchange="saveCheck('en_certificazioni','cg-en_certificazioni')"> ISO 50001 (Energia)</label>
+        <label><input type="checkbox" value="ISO 9001" onchange="saveCheck('en_certificazioni','cg-en_certificazioni')"> ISO 9001 (Qualità)</label>
+        <label><input type="checkbox" value="ISO 45001" onchange="saveCheck('en_certificazioni','cg-en_certificazioni')"> ISO 45001 (Sicurezza)</label>
+        <label><input type="checkbox" value="SA8000" onchange="saveCheck('en_certificazioni','cg-en_certificazioni')"> SA8000 (Resp. sociale)</label>
+        <label><input type="checkbox" value="EMAS" onchange="saveCheck('en_certificazioni','cg-en_certificazioni')"> EMAS</label>
+        <label><input type="checkbox" value="EPD" onchange="saveCheck('en_certificazioni','cg-en_certificazioni')"> EPD</label>
+        <label><input type="checkbox" value="Carbon Footprint" onchange="saveCheck('en_certificazioni','cg-en_certificazioni')"> Carbon Footprint</label>
+        <label><input type="checkbox" value="B Corp" onchange="saveCheck('en_certificazioni','cg-en_certificazioni')"> B Corp</label>
+      </div>
+      <div class="inline-input">
+        <span class="inline-input-label">Altro</span>
+        <input type="text" id="en_cert_altro" placeholder="Altra certificazione..." oninput="saveQ('en_cert_altro',this.value)" style="max-width:280px">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Note e osservazioni</div>
+    <div class="q-block">
+      <div class="q-label">Commenti liberi — Energia e Sostenibilità</div>
+      <div class="q-hint info">Annotare dati rilevanti: picchi di consumo, progetti di efficienza già in cantiere, interesse per certificazioni, vincoli impiantistici.</div>
+      <textarea id="en_note" oninput="saveQ('en_note',this.value)" placeholder="Es. Spesa gas molto elevata causa processo produttivo ad alta temperatura. Valutare diagnosi energetica come primo step..."></textarea>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="goTo(4)">← Internazionalizzazione</button>
+    <button class="btn btn-primary" onclick="goTo(6)">Bandi &amp; Finanza →</button>
+  </div>
+</section>
+
+<!-- ============= SEZIONE 6: BANDI ============= -->
+<section class="page-section" id="sec-6">
+  <div class="section-hero">
+    <div class="section-hero-meta">
+      <span class="section-hero-num">07 / 10</span>
+      <span class="section-hero-tag">Finanza agevolata</span>
+      <span class="section-hero-line"></span>
+    </div>
+    <h1 class="section-hero-title">Bandi, finanza agevolata e ZES.</h1>
+    <p class="section-hero-sub">Bandi regionali, MIMIT, Nuova Sabatini, ZES Unica Sud, de minimis. Mappare la storia agevolativa del cliente per evitare cumulabilità problematiche.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Storia agevolativa e pianificazione</div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Ha già usufruito di bandi/agevolazioni?</div>
+        <div class="radio-group" id="rg-fin_passati">
+          <label onclick="selectRadio('fin_passati','Frequentemente')">Sì, frequentemente</label>
+          <label onclick="selectRadio('fin_passati','Occasionalmente')">Occasionalmente</label>
+          <label onclick="selectRadio('fin_passati','Mai')">Mai</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Agevolazioni già usate (elenco)</div>
+        <input type="text" id="fin_quali" placeholder="Es. Credito R&S, 4.0, PNRR, bandi regionali" oninput="saveQ('fin_quali',this.value)">
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">De minimis usato negli ultimi 3 anni?</div>
+        <div class="radio-group" id="rg-fin_de_minimis">
+          <label onclick="selectRadio('fin_de_minimis','Sì rilevante')">Sì — importo rilevante (&gt;100k€)</label>
+          <label onclick="selectRadio('fin_de_minimis','Sì contenuto')">Sì — importo contenuto</label>
+          <label onclick="selectRadio('fin_de_minimis','No')">No</label>
+          <label onclick="selectRadio('fin_de_minimis','Non so')">Non so</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Investimenti strutturali previsti (nuovi impianti)?</div>
+        <div class="radio-group" id="rg-fin_investimenti">
+          <label onclick="selectRadio('fin_investimenti','<12 mesi')">Sì — entro 12 mesi</label>
+          <label onclick="selectRadio('fin_investimenti','12-36 mesi')">Sì — 12–36 mesi</label>
+          <label onclick="selectRadio('fin_investimenti','No')">Non pianificati</label>
+        </div>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Finanziamenti bancari per beni strumentali? (Nuova Sabatini)</div>
+        <div class="radio-group" id="rg-fin_nuova_sab">
+          <label onclick="selectRadio('fin_nuova_sab','Sì')">Sì</label>
+          <label onclick="selectRadio('fin_nuova_sab','No')">No</label>
+          <label onclick="selectRadio('fin_nuova_sab','In valutazione')">In valutazione</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Sede in ZES Unica Sud o zone agevolate?</div>
+        <div class="radio-group" id="rg-fin_zes">
+          <label onclick="selectRadio('fin_zes','ZES Unica')">Sì — ZES Unica Sud</label>
+          <label onclick="selectRadio('fin_zes','Altra zona')">Sì — altra zona agevolata</label>
+          <label onclick="selectRadio('fin_zes','No')">No</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Note e osservazioni</div>
+    <div class="q-block">
+      <div class="q-label">Commenti liberi — Bandi e Finanza Agevolata</div>
+      <div class="q-hint info">Annotare bandi specifici già identificati, scadenze imminenti, vincoli de minimis, preferenze del cliente, interlocutori bancari.</div>
+      <textarea id="fin_note" oninput="saveQ('fin_note',this.value)" placeholder="Es. Cliente interessato al Bando STEP Toscana con scadenza giugno 2026. De minimis quasi esaurito..."></textarea>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="goTo(5)">← Energia</button>
+    <button class="btn btn-primary" onclick="goTo(7)">Checklist Documenti →</button>
+  </div>
+</section>
+
+<!-- ============= SEZIONE 7: CHECKLIST ============= -->
+<section class="page-section" id="sec-7">
+  <div class="section-hero">
+    <div class="section-hero-meta">
+      <span class="section-hero-num">08 / 10</span>
+      <span class="section-hero-tag">Documentazione</span>
+      <span class="section-hero-line"></span>
+    </div>
+    <h1 class="section-hero-title">Checklist documentale.</h1>
+    <p class="section-hero-sub">La sezione MANDATORY raccoglie i documenti obbligatori indipendentemente dal prodotto — pronta per il copia-incolla al cliente. Le sezioni successive elencano i documenti specifici per area.</p>
+  </div>
+
+  <div class="card card-mandatory">
+    <div class="card-title">Documenti MANDATORY — da richiedere a tutti i clienti</div>
+    <div class="alert alert-info">
+      <div class="alert-icon">i</div>
+      <div>Clicca <strong>"Copia lista"</strong> per copiare la richiesta documenti da inviare al cliente via email.</div>
+    </div>
+    <div id="cl-mandatory"></div>
+    <button class="btn btn-ghost-accent" style="margin-top:16px" onclick="copyMandatory()">
+      Copia lista per email cliente
+    </button>
+  </div>
+
+  <div class="area-divider">Documenti specifici per area di intervento</div>
+
+  <div class="card">
+    <div class="card-title">R&amp;S / Innovazione / CIIT</div>
+    <div id="cl-rs"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Industria 4.0 / Iperammortamento</div>
+    <div id="cl-i4"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Patent Box</div>
+    <div id="cl-pb"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Internazionalizzazione / SIMEST</div>
+    <div id="cl-int"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Energia / Sostenibilità</div>
+    <div id="cl-en"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="goTo(6)">← Bandi</button>
+    <button class="btn btn-primary" onclick="goTo(8)">Scoring Prodotti →</button>
+  </div>
+</section>
+
+<!-- ============= SEZIONE 8: SCORING + SINTESI ============= -->
+<section class="page-section" id="sec-8">
+  <div class="section-hero">
+    <div class="section-hero-meta">
+      <span class="section-hero-num">09 / 10</span>
+      <span class="section-hero-tag">Output</span>
+      <span class="section-hero-line"></span>
+    </div>
+    <h1 class="section-hero-title">Sintesi assessment &amp; scoring prodotti.</h1>
+    <p class="section-hero-sub">Riepilogo completo dell'audit con scoring automatico dei prodotti Leyton. Clicca "Genera sintesi" per aggiornare tutto.</p>
+  </div>
+
+  <div class="sintesi-actions">
+    <button class="btn btn-primary" onclick="calcScoring()">Genera sintesi e scoring</button>
+    <button class="btn btn-ghost-accent" onclick="exportPDF()">Esporta PDF completo</button>
+  </div>
+
+  <div class="card" id="scoring-card" style="display:none">
+    <div class="card-title">Scoring prodotti Leyton</div>
+    <div class="scoring-grid" id="scoring-grid"></div>
+  </div>
+
+  <div id="flags-box" style="display:none;margin-top:4px">
+    <div class="card">
+      <div class="card-title">Flag di attenzione</div>
+      <div class="flag-row" id="flags-row"></div>
+    </div>
+  </div>
+
+  <div id="sintesi-box" style="display:none;margin-top:4px">
+    <div class="card" id="sin-anagrafica">
+      <div class="card-title">Anagrafica e dimensione</div>
+      <div id="sin-anagrafica-body" class="sintesi-grid"></div>
+    </div>
+    <div class="card" id="sin-rs">
+      <div class="card-title">R&amp;S e Innovazione</div>
+      <div id="sin-rs-body" class="sintesi-grid"></div>
+    </div>
+    <div class="card" id="sin-ip">
+      <div class="card-title">IT, Software &amp; Proprietà Intellettuale</div>
+      <div id="sin-ip-body" class="sintesi-grid"></div>
+    </div>
+    <div class="card" id="sin-i4">
+      <div class="card-title">Industria 4.0 — Iperammortamento</div>
+      <div id="sin-i4-body" class="sintesi-grid"></div>
+    </div>
+    <div class="card" id="sin-int">
+      <div class="card-title">Internazionalizzazione</div>
+      <div id="sin-int-body" class="sintesi-grid"></div>
+    </div>
+    <div class="card" id="sin-en">
+      <div class="card-title">Energia e Sostenibilità</div>
+      <div id="sin-en-body" class="sintesi-grid"></div>
+    </div>
+    <div class="card" id="sin-fin">
+      <div class="card-title">Bandi e Finanza Agevolata</div>
+      <div id="sin-fin-body" class="sintesi-grid"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="goTo(7)">← Checklist</button>
+    <button class="btn btn-primary" onclick="goTo(9)">Note &amp; Follow-up →</button>
+  </div>
+</section>
+
+<!-- ============= SEZIONE 9: NOTE ============= -->
+<section class="page-section" id="sec-9">
+  <div class="section-hero">
+    <div class="section-hero-meta">
+      <span class="section-hero-num">10 / 10</span>
+      <span class="section-hero-tag">Chiusura</span>
+      <span class="section-hero-line"></span>
+    </div>
+    <h1 class="section-hero-title">Note, follow-up ed export.</h1>
+    <p class="section-hero-sub">Riepilogo call, azioni di follow-up, stato RDM. Esportare in PDF per allegare a Salesforce.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Call e referente cliente</div>
+    <div class="row-2">
+      <div class="q-block">
+        <div class="q-label">Referente cliente (nome, ruolo, email)</div>
+        <input type="text" id="note_contatto" placeholder="Es. Mario Rossi — CFO — m.rossi@azienda.it" oninput="saveQ('note_contatto',this.value)">
+      </div>
+      <div class="q-block">
+        <div class="q-label">Data prossimo contatto / step</div>
+        <input type="text" id="note_next" placeholder="Es. 25/05/2026 — invio proposta" oninput="saveQ('note_next',this.value)">
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Criticità rilevate durante il call</div>
+      <textarea id="note_criticita" oninput="saveQ('note_criticita',this.value)" placeholder="Es. Team R&S non strutturato, no timesheet, concordato da verificare..."></textarea>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Azioni di follow-up (con responsabile e scadenza)</div>
+      <textarea id="note_follow" oninput="saveQ('note_follow',this.value)" placeholder="Es. [Claudio] Inviare proposta Patent Box entro 20/05..."></textarea>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Stato RDM</div>
+      <div class="q-hint info">RDM = Rapporto di Missione. La firma del RDM avvia la fase operativa.</div>
+      <div class="radio-group" id="rg-note_rdm">
+        <label onclick="selectRadio('note_rdm','Firmato')">Firmato</label>
+        <label onclick="selectRadio('note_rdm','In attesa firma')">In attesa firma</label>
+        <label onclick="selectRadio('note_rdm','Non presentato')">Non ancora presentato</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Export e salvataggio</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-primary" onclick="exportPDF()">Esporta PDF (Salesforce)</button>
+      <button class="btn btn-ghost-accent" onclick="saveJSON()">Salva dati JSON</button>
+      <button class="btn" onclick="loadJSON()">Carica dati</button>
+      <button class="btn btn-danger-ghost" onclick="clearAll()">Reset</button>
+    </div>
+    <input type="file" id="file-input" accept=".json" style="display:none" onchange="loadFromFile(event)">
+    <p style="font-size:12px;color:var(--text-dim);margin-top:16px;line-height:1.6">Il PDF è pronto per essere allegato alla scheda cliente su Salesforce. Il JSON permette di riaprire e continuare il lavoro in un secondo momento.</p>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn" onclick="goTo(8)">← Scoring</button>
+    <button class="btn btn-primary" onclick="exportPDF()">Esporta PDF →</button>
+  </div>
+</section>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   ASSESSMENT CLIENTE — Logica applicativa
+   Adapted from v7 with minor visual hooks for the new design system.
+   ========================================================================== */
+
+let answers = {};
+let currentSection = 0;
+const TOTAL_SECTIONS = 10;
+
+const CHECKLISTS = {
+  "cl-mandatory": [
+    {text:"Visura camerale aggiornata (non più di 3 mesi)", badge:"req"},
+    {text:"Bilanci ultimi 3 esercizi approvati (Stato Patrimoniale + Conto Economico + Nota Integrativa)", badge:"req"},
+    {text:"Libro cespiti aggiornato (file Excel o export da gestionale)", badge:"req"},
+    {text:"Organigramma aziendale", badge:"req"},
+  ],
+  "cl-rs": [
+    {text:"Timesheet analitici dipendenti (firmati + validati responsabile)", badge:"req"},
+    {text:"Cedolini paga personale tecnico-scientifico coinvolto", badge:"req"},
+    {text:"Elenco progetti R&S/Innovazione ultimi 3 anni (titolo, descrizione, risorse)", badge:"rs"},
+    {text:"Contratti di ricerca con università/EPR (se presenti)", badge:"rs"},
+    {text:"Fatture acquisto strumenti/attrezzature usate in R&S", badge:"rs"},
+    {text:"Fatture consulenze tecniche esterne", badge:"rs"},
+    {text:"Documentazione tecnica di progetto (relazioni, disegni, report)", badge:"rs"},
+    {text:"Perizia tecnica asseverata anni precedenti (se già fruito)", badge:"opt"},
+    {text:"Modelli F24 compensazione credito R&S anni precedenti", badge:"opt"},
+  ],
+  "cl-i4": [
+    {text:"Libro cespiti con dettaglio beni materiali e immateriali", badge:"req"},
+    {text:"Dichiarazioni di conformità beni (interconnessione)", badge:"req"},
+    {text:"Perizia tecnica asseverata o autodichiarazione (per beni <300k€)", badge:"req"},
+    {text:"Fatture acquisto / contratti leasing beni 4.0", badge:"i4"},
+    {text:"Schema ERP/MES di interconnessione (screenshot o documentazione)", badge:"i4"},
+    {text:"Piano CAPEX 2026-2027 (bozza)", badge:"opt"},
+    {text:"Contratto di leasing/noleggio operativo (se beni non acquistati)", badge:"opt"},
+  ],
+  "cl-pb": [
+    {text:"Documentazione spese R&S correlate al bene IP (ultimi 3-5 anni)", badge:"req"},
+    {text:"Sezione A dossier: paragrafo contribuzione economica bene IP al reddito d'impresa", badge:"req"},
+    {text:"Titoli di proprietà industriale: brevetti, marchi, disegni (certificati)", badge:"pb"},
+    {text:"Numero registrazione SIAE software (o ricevuta deposito)", badge:"pb"},
+    {text:"Descrizione tecnica del software / invenzione brevettata", badge:"pb"},
+    {text:"Contratti di licenza o royalties ricevute (se presenti)", badge:"pb"},
+    {text:"Contratti di sviluppo software con soggetti terzi", badge:"opt"},
+    {text:"Elenco versioni software con date rilascio (per SIAE multi-versione)", badge:"opt"},
+  ],
+  "cl-int": [
+    {text:"Ultimi 3 bilanci (richiesto SIMEST)", badge:"req"},
+    {text:"Piano di investimento / progetto internazionalizzazione", badge:"req"},
+    {text:"Estratto conto bancario dedicato (SIMEST richiede conto dedicato)", badge:"req"},
+    {text:"Registro IVA acquisti e vendite", badge:"opt"},
+    {text:"Elenco fiere a cui si intende partecipare (con date e costi)", badge:"opt"},
+    {text:"Eventuale documentazione sussidiaria estera (atto costitutivo)", badge:"opt"},
+    {text:"Contratti distribuzione estera / lettere d'intento", badge:"opt"},
+  ],
+  "cl-en": [
+    {text:"Bollette energia elettrica e gas ultimi 12 mesi", badge:"req"},
+    {text:"Report audit energetico (se disponibile)", badge:"opt"},
+    {text:"Piano investimenti efficienza energetica o FV previsti", badge:"opt"},
+    {text:"Eventuale certificazione ISO 50001", badge:"opt"},
+    {text:"Dati emissioni CO₂ (per VSME/ESG)", badge:"opt"},
+    {text:"Politica ambientale aziendale (se formalizzata)", badge:"opt"},
+  ],
+};
+
+const PRODUCTS = [
+  {id:"ciit", name:"Credito d'Imposta Innovazione Tecn.", short:"CIIT (c. 201)", desc:"Attività di innovazione tecnologica su prodotti/processi nuovi per l'azienda", keys:["rs_attivi","rs_personale","sw_proprietario","rs_costi"], boosts:{rs_attivi:"Sì strutturata",sw_proprietario:"Sì prodotto digitale"}},
+  {id:"cirs", name:"Credito d'Imposta R&S", short:"CIRS (c. 200)", desc:"Attività che generano nuova conoscenza a livello settoriale (Manuale Frascati)", keys:["rs_attivi","rs_commesse","rs_personale","rs_costi","rs_timesheet"], boosts:{rs_attivi:"Sì strutturata",rs_commesse:"Sì"}},
+  {id:"design", name:"Credito d'Imposta Design", short:"Design (c. 202)", desc:"Ideazione estetica per moda, arredo, automotive, packaging", keys:["rs_design","ateco"], boosts:{rs_design:"Sì"}},
+  {id:"i4", name:"Iperammortamento / Industria 4.0", short:"Beni 4.0 — All. A/B", desc:"Credito ~42% IRES su beni materiali interconnessi (Allegato A) e immateriali (All. B)", keys:["i4_beni","i4_capex","i4_erp","i4_cespiti"], boosts:{i4_beni:"Già acquistati",concord:"No"}},
+  {id:"pb", name:"Patent Box", short:"D.L. 146/2021", desc:"Maggiorazione 110% costi R&S su beni IP (brevetti, software, know-how)", keys:["pb_brevetti","sw_proprietario","pb_reddito","pb_marchi"], boosts:{pb_reddito:"Sì chiaramente",pb_brevetti:"Brevetti nazionali"}},
+  {id:"simest", name:"SIMEST — Fondo 394", short:"Internazionalizzazione", desc:"Finanziamenti agevolati per fiere, e-commerce, inserimento mercati esteri", keys:["int_export","int_fiere","int_simest"], boosts:{int_export:">30%",int_fiere:"Sì regolarmente"}},
+  {id:"vsme", name:"Reporting ESG / VSME", short:"Sostenibilità", desc:"Rendicontazione sostenibilità (VSME semplificato per PMI)", keys:["en_vsme","en_obiettivi","en_audit","rs_green"], boosts:{en_obiettivi:"Piano formalizzato"}},
+  {id:"bandi", name:"Bandi regionali / MIMIT", short:"Bandi & contributi", desc:"Bandi Regione Toscana, PNRR, MIMIT, Voucher 3I, FNC, ZES Unica", keys:["fin_investimenti","fin_zes","regione","fin_passati"], boosts:{fin_zes:"ZES Unica",fin_investimenti:"<12 mesi"}},
+  {id:"nuova_sab", name:"Nuova Sabatini", short:"Contrib. interessi", desc:"Contributo in conto interessi su finanziamenti per beni strumentali e 4.0", keys:["fin_nuova_sab","i4_beni","i4_capex","dim"], boosts:{fin_nuova_sab:"In valutazione",i4_beni:"In piano CAPEX"}},
+];
+
+let progetti = [];
+let softwares = [];
+
+function init() {
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("meta-date").value = today;
+  renderChecklists();
+  loadFromStorage();
+  renderProgetti();
+  renderSoftware();
+  updateProgress();
+  updateNav();
+}
+
+function renderChecklists() {
+  const mandEl = document.getElementById("cl-mandatory");
+  if (mandEl) {
+    mandEl.innerHTML = CHECKLISTS["cl-mandatory"].map((item, i) => {
+      const id = `cl-mandatory-${i}`;
+      return `<div class="checklist-item">
+        <input type="checkbox" class="checklist-cb" id="${id}" onchange="toggleCheck('${id}')">
+        <div class="checklist-text" id="txt-${id}">${item.text}</div>
+        <span class="checklist-badge badge-req">REQ</span>
+      </div>`;
+    }).join("");
+  }
+  const areaSections = ["cl-rs","cl-i4","cl-pb","cl-int","cl-en"];
+  areaSections.forEach(cid => {
+    const el = document.getElementById(cid);
+    if (!el) return;
+    const items = CHECKLISTS[cid];
+    const reqItems = items.filter(i => i.badge === "req");
+    const otherItems = items.filter(i => i.badge !== "req");
+    const allOrdered = [...reqItems, ...otherItems];
+    let html = "";
+    let firstOpt = reqItems.length > 0 && otherItems.length > 0;
+    allOrdered.forEach((item, i) => {
+      const globalIdx = items.indexOf(item);
+      const id = `${cid}-${globalIdx}`;
+      const bdg = item.badge === "req" ? "badge-req" : item.badge === "rs" ? "badge-rs" : item.badge === "i4" ? "badge-i4" : item.badge === "pb" ? "badge-pb" : "badge-opt";
+      const lbl = item.badge === "req" ? "REQ" : item.badge === "rs" ? "R&S" : item.badge === "i4" ? "4.0" : item.badge === "pb" ? "PB" : "OPT";
+      if (firstOpt && i === reqItems.length) {
+        html += `<div class="checklist-subhead">Consigliati / specifici per area</div>`;
+        firstOpt = false;
+      }
+      html += `<div class="checklist-item">
+        <input type="checkbox" class="checklist-cb" id="${id}" onchange="toggleCheck('${id}')">
+        <div class="checklist-text" id="txt-${id}">${item.text}</div>
+        <span class="checklist-badge ${bdg}">${lbl}</span>
+      </div>`;
+    });
+    el.innerHTML = html;
+  });
+}
+
+function copyMandatory() {
+  const rsRaw = document.getElementById("meta-rs").value || "Cliente";
+  const rs = `Gentile ${rsRaw}`;
+  const lines = CHECKLISTS["cl-mandatory"].map((item, i) => `${i+1}. ${item.text}`).join("\n");
+  const text = `${rs},\n\nper procedere con l'analisi delle opportunità di agevolazione fiscale e finanziaria, Le chiediamo di inviarci la seguente documentazione:\n\n${lines}\n\nRimaniamo a disposizione per qualsiasi chiarimento.\n\nCordiali saluti`;
+  navigator.clipboard.writeText(text).then(() => showToast("Lista copiata ✓ Pronta per email")).catch(() => showToast("Copia manuale: seleziona il testo"));
+}
+
+function toggleAnniPB(show) {
+  const box = document.getElementById("anni-pb-box");
+  if (box) box.style.display = show ? "block" : "none";
+}
+
+function toggleAnniCredito(show) {
+  const box = document.getElementById("anni-credito-box");
+  if (box) box.style.display = show ? "block" : "none";
+}
+
+function toggleCheck(id) {
+  const cb = document.getElementById(id);
+  const txt = document.getElementById("txt-" + id);
+  if (cb.checked) { txt.classList.add("checked"); } else { txt.classList.remove("checked"); }
+  saveToStorage();
+}
+
+function goTo(n) {
+  document.querySelectorAll(".page-section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(s => s.classList.remove("active"));
+  document.getElementById("sec-" + n).classList.add("active");
+  const ni = document.getElementById("nav-" + n);
+  if (ni) ni.classList.add("active");
+  currentSection = n;
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function selectRadio(field, value) {
+  const current = answers[field];
+  const newVal = current === value ? "" : value;
+  answers[field] = newVal;
+  const rg = document.getElementById("rg-" + field);
+  if (rg) {
+    rg.querySelectorAll("label").forEach(l => {
+      const oc = l.getAttribute("onclick") || "";
+      const matches = oc.includes("'" + value + "'");
+      l.classList.toggle("selected", newVal !== "" && matches);
+    });
+  }
+  saveToStorage();
+  updateProgress();
+  updateNav();
+}
+
+function saveQ(field, value) {
+  answers[field] = value;
+  saveToStorage();
+  updateProgress();
+}
+
+function saveMeta() { saveToStorage(); }
+
+function saveCheck(field, cgId) {
+  const boxes = [...document.querySelectorAll(`#${cgId} input:checked`)].map(i => i.value);
+  answers[field] = boxes.join("|");
+  // marker class on label
+  document.querySelectorAll(`#${cgId} input`).forEach(cb => {
+    cb.closest("label").classList.toggle("selected", cb.checked);
+  });
+  saveToStorage();
+  updateProgress();
+}
+
+function updateProgress() {
+  const allQ = ["ateco","forma","dim","fatturato","dipendenti","regione","gruppo","bilancio","concord",
+    "rs_attivi","rs_personale","rs_costi","rs_timesheet","rs_commesse","rs_design","rs_green","rs_pipeline","obiettivo_strategico",
+    "sw_proprietario","sw_team","sw_siae","sw_saas",
+    "pb_brevetti","pb_marchi","pb_reddito","pb_passato",
+    "i4_beni","i4_capex","i4_erp","i4_cespiti","i4_fv",
+    "int_export","int_fiere","int_simest",
+    "en_audit","en_spesa","en_obiettivi","en_vsme",
+    "fin_passati","fin_de_minimis","fin_investimenti","fin_zes",
+    "note_rdm","note_contatto"];
+  const filled = allQ.filter(q => answers[q] && answers[q] !== "").length;
+  const pct = Math.round(filled / allQ.length * 100);
+  document.getElementById("prog-top").style.width = pct + "%";
+  document.getElementById("prog-pct").textContent = pct + "%";
+}
+
+function updateNav() {
+  const secQs = [
+    ["ateco","forma","dim","fatturato","regione"],
+    ["rs_attivi","rs_personale","rs_costi","rs_pipeline","obiettivo_strategico"],
+    ["sw_proprietario","sw_team","sw_siae","pb_brevetti","pb_reddito"],
+    ["i4_beni","i4_capex","i4_erp","i4_fv","i4_pipeline"],
+    ["int_export","int_fiere","int_simest"],
+    ["en_audit","en_spesa","en_obiettivi"],
+    ["fin_passati","fin_investimenti","fin_zes"],
+    [], [],
+    ["note_rdm","note_contatto"]
+  ];
+  secQs.forEach((qs, i) => {
+    const dot = document.getElementById("dot-" + i);
+    if (!dot) return;
+    if (qs.length === 0) { dot.className = "nav-dot"; return; }
+    const filled = qs.filter(q => answers[q] && answers[q] !== "").length;
+    if (filled === qs.length) dot.className = "nav-dot done";
+    else if (filled > 0) dot.className = "nav-dot partial";
+    else dot.className = "nav-dot";
+  });
+}
+
+/* ---- PROGETTI ---- */
+function renderProgetti() {
+  const container = document.getElementById("progetti-list");
+  if (!container) return;
+  if (progetti.length === 0) progetti.push({titolo:'', desc:''});
+  container.innerHTML = progetti.map((p, i) => `
+    <div class="list-item">
+      <div class="list-item-head">
+        <span class="list-item-num">PROGETTO ${String(i+1).padStart(2,'0')}</span>
+        ${progetti.length > 1 ? `<button class="btn btn-sm btn-danger-ghost" onclick="removeProgetto(${i})">× Rimuovi</button>` : ''}
+      </div>
+      <div class="list-item-field">
+        <div class="list-item-sub-label">Titolo progetto</div>
+        <input type="text" value="${escHtml(p.titolo||'')}" placeholder="Es. Sviluppo nuovo sistema di controllo..." oninput="updateProgetto(${i},'titolo',this.value)">
+      </div>
+      <div class="list-item-field">
+        <div class="list-item-sub-label">Descrizione (obiettivo tecnico · incertezza affrontata · risorse)</div>
+        <textarea oninput="updateProgetto(${i},'desc',this.value)" placeholder="Es. Obiettivo: sviluppo algoritmo adattivo per linea CNC. Incertezza: nessuna soluzione commerciale disponibile. Risorse: 2 ingegneri per 6 mesi...">${escHtml(p.desc||'')}</textarea>
+      </div>
+    </div>`).join("");
+  saveProgettiToAnswers();
+}
+function addProgetto() { progetti.push({titolo:'', desc:''}); renderProgetti(); showToast("Progetto aggiunto ✓"); }
+function removeProgetto(i) { progetti.splice(i, 1); renderProgetti(); }
+function updateProgetto(i, field, val) { progetti[i][field] = val; saveProgettiToAnswers(); }
+function saveProgettiToAnswers() {
+  answers['rs_progetti'] = JSON.stringify(progetti);
+  saveToStorage();
+  updateProgress();
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ---- SOFTWARE ---- */
+function renderSoftware() {
+  const container = document.getElementById("software-list");
+  if (!container) return;
+  if (softwares.length === 0) softwares.push({nome:'', desc:''});
+  container.innerHTML = softwares.map((s, i) => `
+    <div class="list-item list-item-sw">
+      <div class="list-item-head">
+        <span class="list-item-num">SOFTWARE ${String(i+1).padStart(2,'0')}</span>
+        ${softwares.length > 1 ? `<button class="btn btn-sm btn-danger-ghost" onclick="removeSoftware(${i})">× Rimuovi</button>` : ''}
+      </div>
+      <div class="list-item-field">
+        <div class="list-item-sub-label">Nome del software</div>
+        <input type="text" value="${escHtml(s.nome||'')}" placeholder="Es. GestOrdini, ERP Custom, App Cliente..." oninput="updateSoftware(${i},'nome',this.value)">
+      </div>
+      <div class="list-item-field">
+        <div class="list-item-sub-label">Descrizione (funzionalità · anno sviluppo · utilizzo · evoluzione attiva)</div>
+        <textarea oninput="updateSoftware(${i},'desc',this.value)" placeholder="Es. Gestionale ordini sviluppato dal 2019, evoluto annualmente. Usato internamente e ceduto in licenza a 3 clienti...">${escHtml(s.desc||'')}</textarea>
+      </div>
+    </div>`).join("");
+  saveSoftwareToAnswers();
+}
+function addSoftware() { softwares.push({nome:'', desc:''}); renderSoftware(); showToast("Software aggiunto ✓"); }
+function removeSoftware(i) { softwares.splice(i, 1); renderSoftware(); }
+function updateSoftware(i, field, val) { softwares[i][field] = val; saveSoftwareToAnswers(); }
+function saveSoftwareToAnswers() {
+  answers['sw_descrizione'] = JSON.stringify(softwares);
+  saveToStorage();
+  updateProgress();
+}
+
+/* ---- SCORING + SINTESI ---- */
+function calcScoring() {
+  const grid = document.getElementById("scoring-grid");
+  grid.innerHTML = "";
+
+  let sorted = PRODUCTS.map(prod => {
+    let score = 0;
+    let maxScore = prod.keys.length * 2;
+    prod.keys.forEach(k => {
+      if (answers[k] && answers[k] !== "") {
+        score += 1;
+        if (prod.boosts && prod.boosts[k] && answers[k] === prod.boosts[k]) score += 1;
+      }
+    });
+    const pct = Math.round(score / maxScore * 100);
+    return { ...prod, pct };
+  }).sort((a, b) => b.pct - a.pct);
+
+  sorted.forEach(prod => {
+    const cls = prod.pct >= 65 ? "high" : prod.pct >= 35 ? "mid" : "low";
+    const fillCls = prod.pct >= 65 ? "score-high-fill" : prod.pct >= 35 ? "score-mid-fill" : "score-low-fill";
+    const label = prod.pct >= 65 ? "Alta priorità" : prod.pct >= 35 ? "Da approfondire" : "Non rilevante";
+    grid.innerHTML += `<div class="score-card ${cls}">
+      <div class="score-product">${prod.name}</div>
+      <div class="score-desc">${prod.desc}</div>
+      <div class="score-bar-wrap"><div class="score-bar-fill ${fillCls}" style="width:${prod.pct}%"></div></div>
+      <div class="score-pct ${cls}">${prod.pct}% · ${label}</div>
+    </div>`;
+  });
+  document.getElementById("scoring-card").style.display = "block";
+
+  const flags = [];
+  if (answers.concord === "Sì - aderente") flags.push({txt:"Concordato: Iperammortamento non proponibile", cls:"flag-red"});
+  if (answers.rs_timesheet === "No") flags.push({txt:"No timesheet: credito R&S a rischio", cls:"flag-red"});
+  if (answers.sw_saas === "Solo SaaS terzi") flags.push({txt:"SaaS terzi: non qualifica All. B 4.0", cls:"flag-orange"});
+  if (answers.pb_reddito && answers.pb_reddito !== "Sì chiaramente") flags.push({txt:"Patent Box: verifica contribuzione IP", cls:"flag-orange"});
+  if (answers.fin_de_minimis === "Sì rilevante") flags.push({txt:"De minimis: verificare plafond residuo", cls:"flag-orange"});
+  if (answers.int_simest && answers.int_simest !== "No" && answers.int_simest !== "") flags.push({txt:"SIMEST: verificare cash pooling e conto dedicato", cls:"flag-blue"});
+  if (answers.rs_passato === "Sì senza perizia") flags.push({txt:"R&S passato senza perizia: rischio contenzioso", cls:"flag-red"});
+
+  const fb = document.getElementById("flags-box");
+  const fr = document.getElementById("flags-row");
+  if (flags.length > 0) {
+    fb.style.display = "block";
+    fr.innerHTML = flags.map(f => `<span class="flag ${f.cls}">${f.txt}</span>`).join("");
+  } else {
+    fb.style.display = "none";
+  }
+
+  document.getElementById("sintesi-box").style.display = "block";
+
+  function sinRow(label, key, fallback) {
+    const v = answers[key];
+    const display = v && v !== "" ? v.replace(/\|/g, ", ") : (fallback || "—");
+    const cls = v && v !== "" ? "" : " empty";
+    return `<div class="sin-row"><span class="sin-label">${label}</span><span class="sin-value${cls}">${escHtml(display)}</span></div>`;
+  }
+  function sinNote(label, key) {
+    const v = answers[key];
+    if (!v || v === "") return "";
+    return `<div class="sin-note sin-row"><span class="sin-label">${label}</span><span class="sin-value">${escHtml(v)}</span></div>`;
+  }
+
+  // META: ragione sociale
+  const rs = document.getElementById("meta-rs").value || "";
+  let progettiHtml = "";
+  if (progetti && progetti.some(p => p.titolo || p.desc)) {
+    progettiHtml = `<div class="sin-progetti sin-row"><span class="sin-label">Progetti interni R&S</span>` +
+      progetti.filter(p => p.titolo || p.desc).map((p, i) =>
+        `<div class="sin-progetto-item"><strong>Progetto ${String(i+1).padStart(2,'0')}${p.titolo ? ' — ' + escHtml(p.titolo) : ''}</strong><p>${escHtml(p.desc || '—')}</p></div>`
+      ).join("") + `</div>`;
+  }
+
+  document.getElementById("sin-anagrafica-body").innerHTML = [
+    `<div class="sin-row"><span class="sin-label">Ragione sociale</span><span class="sin-value${rs?'':' empty'}">${escHtml(rs || '—')}</span></div>`,
+    sinRow("Codice ATECO", "ateco"),
+    sinRow("ATECO secondari", "ateco_sec"),
+    sinRow("P.IVA", "piva"),
+    sinRow("Forma giuridica", "forma"),
+    sinRow("Dimensione", "dim"),
+    sinRow("N° dipendenti (FTE)", "dipendenti"),
+    sinRow("Fascia fatturato", "fatturato"),
+    sinRow("Regione / sede", "regione"),
+    sinRow("Gruppo societario", "gruppo"),
+    sinRow("Bilancio disponibile", "bilancio"),
+    sinRow("Concordato preventivo", "concord"),
+  ].join("");
+
+  document.getElementById("sin-rs-body").innerHTML = [
+    sinRow("Attività R&S/Innovazione", "rs_attivi"),
+    sinRow("Personale dedicato", "rs_personale"),
+    sinRow("N° persone coinvolte", "rs_persone_num"),
+    sinRow("Spese R&S annue", "rs_costi"),
+    sinRow("Importo preciso R&S", "rs_costi_preciso"),
+    sinRow("Timesheet analitici", "rs_timesheet"),
+    sinRow("Contratti università/EPR", "rs_commesse"),
+    sinRow("Credito R&S in passato", "rs_passato"),
+    sinRow("Anni di fruizione", "rs_anni_credito"),
+    sinRow("Design industriale", "rs_design"),
+    sinRow("Innovazione green/digitale", "rs_green"),
+    sinRow("Pipeline R&S 18-24m", "rs_pipeline"),
+    answers.rs_pipeline_desc ? `<div class="sin-note sin-row"><span class="sin-label">Progetti pianificati R&S</span><span class="sin-value">${escHtml(answers.rs_pipeline_desc)}</span></div>` : "",
+    sinRow("Obiettivo strategico", "obiettivo_strategico"),
+    answers.obiettivo_note ? `<div class="sin-note sin-row"><span class="sin-label">Note obiettivo strategico</span><span class="sin-value">${escHtml(answers.obiettivo_note)}</span></div>` : "",
+    progettiHtml,
+  ].join("");
+
+  let swSintesiHtml = "";
+  if (answers.sw_descrizione) {
+    try {
+      const swList = JSON.parse(answers.sw_descrizione);
+      swSintesiHtml = swList.filter(s => s.nome || s.desc).map((s, i) =>
+        `<div class="sin-note sin-row"><span class="sin-label">Software ${String(i+1).padStart(2,'0')}${s.nome ? ' — ' + escHtml(s.nome) : ''}</span><span class="sin-value">${escHtml(s.desc||'—')}</span></div>`
+      ).join("");
+    } catch(e) {}
+  }
+
+  document.getElementById("sin-ip-body").innerHTML = [
+    sinRow("Software proprietario", "sw_proprietario"),
+    sinRow("Team IT interno", "sw_team"),
+    sinRow("Investimenti IT annui", "sw_investi"),
+    sinRow("Registrazione SIAE", "sw_siae"),
+    sinRow("SaaS", "sw_saas"),
+    swSintesiHtml,
+    sinRow("Brevetti", "pb_brevetti"),
+    sinRow("Know-how riservato", "pb_know"),
+    sinRow("Marchi registrati", "pb_marchi"),
+    sinRow("Disegni/modelli", "pb_disegni"),
+    sinRow("Contribuzione IP al reddito", "pb_reddito"),
+    sinRow("Patent Box precedente", "pb_passato"),
+    answers.pb_brevetti_desc ? `<div class="sin-note sin-row"><span class="sin-label">Descrizione brevetti</span><span class="sin-value">${escHtml(answers.pb_brevetti_desc)}</span></div>` : "",
+    answers.pb_marchi_desc ? `<div class="sin-note sin-row"><span class="sin-label">Descrizione marchi/disegni</span><span class="sin-value">${escHtml(answers.pb_marchi_desc)}</span></div>` : "",
+  ].join("");
+
+  document.getElementById("sin-i4-body").innerHTML = [
+    sinRow("Investimenti beni 4.0", "i4_beni"),
+    sinRow("Valore CAPEX previsto", "i4_capex"),
+    sinRow("CAPEX preciso", "i4_capex_preciso"),
+    sinRow("ERP/MES interconnessione", "i4_erp"),
+    sinRow("Tipologie beni", "i4_robot"),
+    sinRow("Altro bene specificato", "i4_robot_altro"),
+    sinRow("Libro cespiti", "i4_cespiti"),
+    sinRow("Impianto fotovoltaico", "i4_fv"),
+    sinRow("Pipeline investimenti 18-24m", "i4_pipeline"),
+    answers.i4_pipeline_desc ? `<div class="sin-note sin-row"><span class="sin-label">Investimenti pianificati</span><span class="sin-value">${escHtml(answers.i4_pipeline_desc)}</span></div>` : "",
+  ].join("");
+
+  document.getElementById("sin-int-body").innerHTML = [
+    sinRow("Quota export", "int_export"),
+    sinRow("Mercati esteri", "int_paesi"),
+    sinRow("Fiere internazionali", "int_fiere"),
+    sinRow("SIMEST Fondo 394", "int_simest"),
+    sinRow("E-commerce", "int_ecommerce"),
+    sinRow("Sussidiarie estere", "int_sussid"),
+    sinNote("Note internazionalizzazione", "int_note"),
+  ].join("");
+
+  document.getElementById("sin-en-body").innerHTML = [
+    sinRow("Audit energetico", "en_audit"),
+    sinRow("Spesa energetica annua", "en_spesa"),
+    sinRow("Fonti energetiche", "en_fonti"),
+    sinRow("Obiettivi riduzione consumi", "en_obiettivi"),
+    sinRow("Report ESG/VSME", "en_vsme"),
+    sinRow("Interventi termici", "en_ct"),
+    sinNote("Note energia/sostenibilità", "en_note"),
+  ].join("");
+
+  document.getElementById("sin-fin-body").innerHTML = [
+    sinRow("Agevolazioni passate", "fin_passati"),
+    sinRow("Agevolazioni già usate", "fin_quali"),
+    sinRow("De minimis ultimi 3 anni", "fin_de_minimis"),
+    sinRow("Investimenti strutturali", "fin_investimenti"),
+    sinRow("Nuova Sabatini", "fin_nuova_sab"),
+    sinRow("ZES / zone agevolate", "fin_zes"),
+    sinNote("Note bandi/finanza", "fin_note"),
+  ].join("");
+
+  showToast("Sintesi generata ✓");
+}
+
+/* ---- STORAGE ---- */
+function saveToStorage() {
+  try {
+    localStorage.setItem("leyton_assessment_v8", JSON.stringify({
+      answers,
+      meta: {
+        rs: document.getElementById("meta-rs").value,
+        bp: document.getElementById("meta-bp").value,
+        date: document.getElementById("meta-date").value,
+        fase: document.getElementById("meta-fase").value
+      }
+    }));
+  } catch(e) {}
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem("leyton_assessment_v8");
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data.answers) {
+      answers = data.answers;
+      if (answers.rs_progetti) {
+        try { progetti = JSON.parse(answers.rs_progetti); } catch(e) { progetti = []; }
+      }
+      if (answers.sw_descrizione) {
+        try { softwares = JSON.parse(answers.sw_descrizione); } catch(e) { softwares = []; }
+      }
+      restoreAnswers();
+    }
+    if (data.meta) {
+      if (data.meta.rs) document.getElementById("meta-rs").value = data.meta.rs;
+      if (data.meta.bp) document.getElementById("meta-bp").value = data.meta.bp;
+      if (data.meta.date) document.getElementById("meta-date").value = data.meta.date;
+      if (data.meta.fase) document.getElementById("meta-fase").value = data.meta.fase;
+    }
+    if (answers.rs_passato && (answers.rs_passato.startsWith('Sì'))) toggleAnniCredito(true);
+    if (answers.pb_passato && (answers.pb_passato.startsWith('Vecchio') || answers.pb_passato.startsWith('Nuovo'))) toggleAnniPB(true);
+  } catch(e) {}
+}
+
+function restoreAnswers() {
+  Object.keys(answers).forEach(field => {
+    const val = answers[field];
+    const rg = document.getElementById("rg-" + field);
+    if (rg) {
+      rg.querySelectorAll("label").forEach(l => {
+        const oc = l.getAttribute("onclick") || "";
+        l.classList.toggle("selected", oc.includes("'" + val + "'"));
+      });
+    }
+    const el = document.getElementById(field);
+    if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) el.value = val;
+    const cg = document.getElementById("cg-" + field);
+    if (cg && val) {
+      const vals = val.split("|");
+      cg.querySelectorAll("input[type=checkbox]").forEach(cb => {
+        cb.checked = vals.includes(cb.value);
+        if (cb.checked) cb.closest("label").classList.add("selected");
+      });
+    }
+  });
+  updateProgress();
+  updateNav();
+}
+
+function saveJSON() {
+  const rs = document.getElementById("meta-rs").value || "cliente";
+  const dt = document.getElementById("meta-date").value || "oggi";
+  const data = {
+    meta: {
+      ragione_sociale: rs,
+      bp: document.getElementById("meta-bp").value,
+      data_assessment: dt,
+      fase: document.getElementById("meta-fase").value,
+      esportato: new Date().toISOString()
+    },
+    risposte: answers
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Assessment_${rs.replace(/\s+/g,"_")}_${dt}.json`;
+  a.click();
+  showToast("File JSON salvato ✓");
+}
+
+function loadJSON() { document.getElementById("file-input").click(); }
+
+function loadFromFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.risposte) {
+        answers = data.risposte;
+        if (answers.rs_progetti) {
+          try { progetti = JSON.parse(answers.rs_progetti); } catch(ex) { progetti = []; }
+        }
+        if (answers.sw_descrizione) {
+          try { softwares = JSON.parse(answers.sw_descrizione); } catch(ex) { softwares = []; }
+        }
+        restoreAnswers();
+        renderProgetti();
+        renderSoftware();
+        if (answers.rs_passato && answers.rs_passato.startsWith('Sì')) toggleAnniCredito(true);
+      }
+      if (data.meta) {
+        if (data.meta.ragione_sociale) document.getElementById("meta-rs").value = data.meta.ragione_sociale;
+        if (data.meta.bp) document.getElementById("meta-bp").value = data.meta.bp;
+        if (data.meta.data_assessment) document.getElementById("meta-date").value = data.meta.data_assessment;
+        if (data.meta.fase) document.getElementById("meta-fase").value = data.meta.fase;
+      }
+      saveToStorage();
+      showToast("Dati caricati ✓");
+    } catch(err) { showToast("Errore nel file JSON"); }
+  };
+  reader.readAsText(file);
+}
+
+function clearAll() {
+  if (!confirm("Cancellare tutti i dati inseriti?")) return;
+  answers = {};
+  progetti = [];
+  softwares = [];
+  document.getElementById("meta-rs").value = "";
+  document.getElementById("meta-bp").value = "Claudio Gallerini";
+  document.getElementById("meta-date").value = new Date().toISOString().split("T")[0];
+  document.querySelectorAll(".radio-group label").forEach(l => l.classList.remove("selected"));
+  document.querySelectorAll(".check-group input").forEach(cb => { cb.checked = false; cb.closest("label").classList.remove("selected"); });
+  document.querySelectorAll("input[type=text], textarea").forEach(el => { el.value = ""; });
+  document.getElementById("scoring-grid").innerHTML = "";
+  const acb = document.getElementById("anni-credito-box"); if (acb) acb.style.display = "none";
+  const apb = document.getElementById("anni-pb-box"); if (apb) apb.style.display = "none";
+  renderProgetti();
+  renderSoftware();
+  try { localStorage.removeItem("leyton_assessment_v8"); } catch(e) {}
+  updateProgress();
+  updateNav();
+  showToast("Dati azzerati");
+}
+
+/* ---- PDF EXPORT ---- */
+function exportPDF() {
+  if (typeof window.jspdf === "undefined") { showToast("Libreria PDF in caricamento, riprova..."); return; }
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({orientation:"portrait", unit:"mm", format:"a4"});
+  const rs = document.getElementById("meta-rs").value || "Cliente";
+  const bp = document.getElementById("meta-bp").value || "—";
+  const dt = document.getElementById("meta-date").value || "—";
+  const fase = document.getElementById("meta-fase").value || "—";
+  const pw = 210, lm = 18, rm = 18, tw = pw - lm - rm;
+  let y = 0;
+
+  function addPage() { doc.addPage(); y = 20; }
+  function checkY(needed) { if (y + needed > 272) addPage(); }
+
+  // Header
+  doc.setFillColor(8, 12, 26);
+  doc.rect(0, 0, 210, 28, "F");
+  doc.setFillColor(61, 245, 161);
+  doc.rect(0, 24, 210, 4, "F");
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(18); doc.setTextColor(255,255,255);
+  doc.text("ASSESSMENT CLIENTE", lm, 12);
+  doc.setFontSize(10); doc.setFont("helvetica","normal");
+  doc.setTextColor(180, 240, 200);
+  doc.text("Mappa del Valore — Leyton Italia", lm, 19);
+  doc.setFontSize(8); doc.setTextColor(180, 240, 200);
+  doc.text("Uso interno — Riservato", pw - rm, 19, {align:"right"});
+  y = 38;
+
+  doc.setFillColor(245, 247, 245);
+  doc.roundedRect(lm, y, tw, 18, 3, 3, "F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(0,120,60);
+  doc.text(rs, lm + 6, y + 7);
+  doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(80);
+  doc.text(`BP: ${bp}  |  Data: ${dt}  |  Fase: ${fase}`, lm + 6, y + 14);
+  y += 26;
+
+  function pdfSecHdr(title) {
+    checkY(14);
+    doc.setFillColor(8, 12, 26); doc.rect(lm, y, tw, 7, "F");
+    doc.setFillColor(61, 245, 161); doc.rect(lm, y + 5, tw, 2, "F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(255,255,255);
+    doc.text(title, lm + 3, y + 4.8);
+    y += 11;
+  }
+  function pdfKV(label, val) {
+    if (!val || val === "" || val === "rs_progetti") return;
+    const dv = String(val).replace(/\|/g, ", ");
+    checkY(8);
+    doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(80,80,100);
+    doc.text(label + ":", lm + 2, y + 3.5);
+    doc.setFont("helvetica","normal"); doc.setTextColor(20,20,40);
+    const vlines = doc.splitTextToSize(dv, tw - 55);
+    doc.text(vlines, lm + 52, y + 3.5);
+    const rh = vlines.length * 4.2 + 2;
+    doc.setDrawColor(216,232,218); doc.line(lm, y + rh - 0.5, lm + tw, y + rh - 0.5);
+    y += rh;
+  }
+  function pdfNota(label, val) {
+    if (!val || val === "") return;
+    checkY(10);
+    doc.setFillColor(230, 247, 235);
+    const vlines = doc.splitTextToSize(val, tw - 10);
+    const bh = vlines.length * 4.2 + 8;
+    doc.rect(lm, y, tw, bh, "F");
+    doc.setFillColor(61, 245, 161); doc.rect(lm, y, 3, bh, "F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(7.5); doc.setTextColor(0,120,60);
+    doc.text("Note — " + label, lm + 5, y + 4.5);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(40,60,40);
+    doc.text(vlines, lm + 5, y + 9);
+    y += bh + 3;
+  }
+
+  const scoredSum = PRODUCTS.map(prod => {
+    let sc = 0;
+    prod.keys.forEach(k => {
+      if (answers[k] && answers[k] !== "") { sc++;
+        if (prod.boosts && prod.boosts[k] && answers[k] === prod.boosts[k]) sc++;
+      }
+    });
+    return { ...prod, pct: Math.round(sc / (prod.keys.length * 2) * 100) };
+  }).sort((a,b) => b.pct - a.pct);
+
+  pdfSecHdr("Scoring prodotti — Priorità di proposta");
+  const colW = (tw - 6) / 2;
+  const scRows = Math.ceil(scoredSum.length / 2);
+  for (let r = 0; r < scRows; r++) {
+    checkY(12);
+    const sy = y;
+    [0,1].forEach(col => {
+      const prod = scoredSum[r*2+col]; if (!prod) return;
+      const xo = lm + col * (colW + 6);
+      const bw = Math.round(prod.pct / 100 * (colW - 30));
+      const bc = prod.pct >= 65 ? [0,177,64] : prod.pct >= 35 ? [240,159,39] : [180,180,180];
+      doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(30,30,50);
+      doc.text(prod.short, xo, sy + 4);
+      doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(100);
+      doc.text(prod.pct + "%", xo + colW - 12, sy + 4);
+      doc.setFillColor(220,230,220); doc.rect(xo, sy + 5.5, colW - 16, 3, "F");
+      doc.setFillColor(...bc); doc.rect(xo, sy + 5.5, bw, 3, "F");
+    });
+    y = sy + 12;
+  }
+  y += 4;
+
+  const pdfFlags = [];
+  if (answers.concord === "Sì - aderente") pdfFlags.push("Concordato preventivo: Iperammortamento non proponibile");
+  if (answers.rs_timesheet === "No") pdfFlags.push("No timesheet: credito R&S a rischio in verifica");
+  if (answers.sw_saas === "Solo SaaS terzi") pdfFlags.push("SaaS terzi: non qualifica Allegato B 4.0");
+  if (answers.pb_reddito && answers.pb_reddito !== "Sì chiaramente") pdfFlags.push("Patent Box: verificare contribuzione IP al reddito d'impresa");
+  if (answers.fin_de_minimis === "Sì rilevante") pdfFlags.push("De minimis: verificare plafond residuo");
+  if (answers.rs_passato === "Sì senza perizia") pdfFlags.push("R&S passato senza perizia: rischio contenzioso");
+  if (answers.int_simest && answers.int_simest !== "No" && answers.int_simest !== "") pdfFlags.push("SIMEST: verificare cash pooling e conto dedicato");
+  if (pdfFlags.length > 0) {
+    checkY(pdfFlags.length * 5 + 12);
+    const fh = pdfFlags.length * 5 + 9;
+    doc.setFillColor(253, 234, 234); doc.rect(lm, y, tw, fh, "F");
+    doc.setFillColor(208, 2, 27); doc.rect(lm, y, 3, fh, "F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(139,0,0);
+    doc.text("Flag di attenzione", lm + 5, y + 5.5);
+    doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(100,0,0);
+    pdfFlags.forEach((f, fi) => doc.text("• " + f, lm + 5, y + 10.5 + fi * 5));
+    y += fh + 4;
+  }
+
+  doc.addPage(); y = 20;
+
+  let progettiText = "";
+  if (progetti && progetti.length > 0) {
+    progettiText = progetti.filter(p => p.titolo || p.desc).map((p,i) =>
+      `Progetto ${i+1}: ${p.titolo || '(senza titolo)'} — ${p.desc || ''}`
+    ).join(" | ");
+  }
+
+  pdfSecHdr("1. Anagrafica e Dimensione");
+  [["ateco","ATECO principale"],["ateco_sec","ATECO secondari"],["piva","P.IVA"],
+   ["forma","Forma giuridica"],["dim","Dimensione"],["dipendenti","Dipendenti (FTE)"],
+   ["fatturato","Fascia fatturato"],["regione","Regione/sede"],["gruppo","Gruppo societario"],
+   ["bilancio","Bilancio"],["concord","Concordato preventivo"]
+  ].forEach(([k,l]) => pdfKV(l, answers[k]));
+  y += 4;
+
+  pdfSecHdr("2. R&S e Innovazione");
+  [["rs_attivi","Attività R&S/Innovazione"],["rs_personale","Personale dedicato"],
+   ["rs_persone_num","N° persone coinvolte"],
+   ["rs_costi","Spese annue R&S"],["rs_costi_preciso","Importo preciso R&S (€)"],
+   ["rs_timesheet","Timesheet analitici"],
+   ["rs_commesse","Contratti univ./EPR"],["rs_passato","Credito R&S in passato"],
+   ["rs_anni_credito","Anni di fruizione"],["rs_design","Design industriale"],
+   ["rs_green","Innovazione green/digitale"],
+   ["rs_pipeline","Pipeline R&S 18-24m"]
+  ].forEach(([k,l]) => pdfKV(l, answers[k]));
+  if (progettiText) pdfKV("Progetti interni", progettiText);
+  if (answers.rs_pipeline_desc) pdfNota("Progetti R&S pianificati", answers.rs_pipeline_desc);
+  if (answers.obiettivo_strategico) {
+    checkY(10);
+    doc.setFillColor(230,247,235); doc.rect(lm, y, tw, 16, "F");
+    doc.setFillColor(0,177,64); doc.rect(lm, y, 3, 16, "F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(0,120,60);
+    doc.text("Obiettivo strategico", lm + 5, y + 5.5);
+    doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(0,80,30);
+    doc.text(answers.obiettivo_strategico, lm + 5, y + 12);
+    y += 19;
+  }
+  if (answers.obiettivo_note) pdfNota("Note obiettivo strategico", answers.obiettivo_note);
+  y += 4;
+
+  pdfSecHdr("3. IT, Software e Proprietà Intellettuale");
+  [["sw_proprietario","Software proprietario"],["sw_team","Team IT"],
+   ["sw_investi","Investimenti IT annui"],["sw_siae","Registrazione SIAE"],["sw_saas","SaaS"]
+  ].forEach(([k,l]) => pdfKV(l, answers[k]));
+  if (answers.sw_descrizione) {
+    try {
+      const swList = JSON.parse(answers.sw_descrizione);
+      swList.filter(s => s.nome || s.desc).forEach((s, i) => {
+        pdfNota(`Software ${i+1}${s.nome ? ': ' + s.nome : ''}`, s.desc || '');
+      });
+    } catch(e) {}
+  }
+  [["pb_brevetti","Brevetti"],["pb_know","Know-how"],["pb_marchi","Marchi"],
+   ["pb_disegni","Disegni/modelli"],["pb_reddito","Contribuzione IP al reddito"],
+   ["pb_passato","Patent Box precedente"]
+  ].forEach(([k,l]) => pdfKV(l, answers[k]));
+  if (answers.pb_brevetti_desc) pdfNota("Descrizione brevetti", answers.pb_brevetti_desc);
+  if (answers.pb_marchi_desc) pdfNota("Descrizione marchi/disegni", answers.pb_marchi_desc);
+  y += 4;
+
+  pdfSecHdr("4. Industria 4.0 — Iperammortamento");
+  [["i4_beni","Investimenti beni 4.0"],["i4_capex","Valore CAPEX"],["i4_capex_preciso","CAPEX preciso (€)"],
+   ["i4_erp","ERP/MES"],["i4_robot","Tipologie beni"],["i4_robot_altro","Altro bene specificato"],
+   ["i4_cespiti","Libro cespiti"],["i4_fv","Impianto fotovoltaico"],
+   ["i4_pipeline","Pipeline investimenti 18-24m"]
+  ].forEach(([k,l]) => pdfKV(l, answers[k]));
+  if (answers.i4_pipeline_desc) pdfNota("Investimenti pianificati", answers.i4_pipeline_desc);
+  y += 4;
+
+  pdfSecHdr("5. Internazionalizzazione");
+  [["int_export","Quota export"],["int_paesi","Mercati esteri"],["int_fiere","Fiere internaz."],
+   ["int_simest","SIMEST Fondo 394"],["int_ecommerce","E-commerce"],["int_sussid","Sussidiarie estere"]
+  ].forEach(([k,l]) => pdfKV(l, answers[k]));
+  if (answers.int_note) pdfNota("Note internazionalizzazione", answers.int_note);
+  y += 4;
+
+  pdfSecHdr("6. Energia e Sostenibilità");
+  [["en_audit","Audit energetico"],["en_spesa","Spesa annua energia"],["en_fonti","Fonti energetiche"],
+   ["en_obiettivi","Obiettivi riduzione"],["en_vsme","Report ESG/VSME"],["en_ct","Interventi termici"]
+  ].forEach(([k,l]) => pdfKV(l, answers[k]));
+  if (answers.en_note) pdfNota("Note energia/sostenibilità", answers.en_note);
+  y += 4;
+
+  pdfSecHdr("7. Bandi e Finanza Agevolata");
+  [["fin_passati","Agevolazioni passate"],["fin_quali","Agevolazioni già usate"],
+   ["fin_de_minimis","De minimis"],["fin_investimenti","Investimenti strutturali"],
+   ["fin_nuova_sab","Nuova Sabatini"],["fin_zes","ZES / zone agevolate"]
+  ].forEach(([k,l]) => pdfKV(l, answers[k]));
+  if (answers.fin_note) pdfNota("Note bandi/finanza", answers.fin_note);
+  y += 4;
+
+  if (answers.note_contatto || answers.note_next || answers.note_criticita || answers.note_follow || answers.note_rdm) {
+    pdfSecHdr("8. Note e Follow-up");
+    [["note_contatto","Referente cliente"],["note_next","Prossimo contatto"],["note_rdm","Stato RDM"]
+    ].forEach(([k,l]) => pdfKV(l, answers[k]));
+    if (answers.note_criticita) pdfNota("Criticità rilevate", answers.note_criticita);
+    if (answers.note_follow) pdfNota("Azioni di follow-up", answers.note_follow);
+  }
+
+  const pageCount = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8); doc.setTextColor(160);
+    doc.text(`Leyton Italia — Uso interno riservato — ${rs} — Pag. ${i}/${pageCount}`, pw/2, 290, {align:"center"});
+  }
+
+  const fname = `Assessment_${rs.replace(/\s+/g,"_")}_${dt}.pdf`;
+  doc.save(fname);
+  showToast("PDF esportato ✓ Pronto per Salesforce");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+init();
+
+</script>
+</body>
+</html>
